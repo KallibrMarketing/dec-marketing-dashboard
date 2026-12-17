@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>December marketing dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--teal:#009F9C;--teal-d:#007b79;--yel:#FFDB2E;--coral:#E8553D;--navy:#123B4A;--sky:#7FCFCB;--plum:#8A5A9E;
+--bg:#ffffff;--panel:#F3F8F8;--ink:#0E2A2F;--mut:#55707A;--line:#D9E6E6;--track:#E6EFEF;--good:#00897B;--bad:#D23C25}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1E22;--panel:#12292E;--ink:#EAF4F4;--mut:#9DB5BA;--line:#24434A;--track:#1C3A40;--good:#3CD1C3;--bad:#FF7A63;--navy:#A9D6E2}}
+:root[data-theme=dark]{--bg:#0B1E22;--panel:#12292E;--ink:#EAF4F4;--mut:#9DB5BA;--line:#24434A;--track:#1C3A40;--good:#3CD1C3;--bad:#FF7A63;--navy:#A9D6E2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.hero{background:var(--teal);color:#fff;padding-block:40px 34px}
+.hero .tag{display:inline-block;background:var(--yel);color:#0E2A2F;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px}
+h1{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:14px 0 10px}
+.lede{font-size:18px;max-width:68ch;margin:0}
+.lede b{background:var(--yel);color:#0E2A2F;padding:0 5px;border-radius:4px}
+.hero .note{opacity:.85;font-size:14px;margin:12px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin-top:-22px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(0,60,60,.08)}
+.tile .l{font-size:14px;color:var(--mut);margin:0}
+.tile .v{font-family:Archivo,Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.15;margin:4px 0;font-variant-numeric:tabular-nums}
+.tile .c{font-size:13px;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}.flat{color:var(--mut)}
+section{padding-block:30px}
+h2{font-family:Archivo,Inter,sans-serif;font-weight:700;font-size:26px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--yel);flex:none}
+h3{font-size:17px;font-weight:600;margin:0}
+.mut{color:var(--mut);font-size:14px;margin:4px 0 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border-radius:12px;padding:18px}
+.bars{display:grid;gap:9px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(4.5em,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bar .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:24px;background:var(--track);border-radius:5px;display:flex;overflow:hidden}
+.bar .f{height:100%;color:#fff;font-size:12px;font-weight:600;line-height:24px;padding-left:5px;overflow:hidden;white-space:nowrap}
+.bar .n{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;min-width:4.5em;text-align:right}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hot{color:var(--bad);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.p-hs{background:var(--teal);color:#fff}.p-cio{background:var(--yel);color:#0E2A2F}
+.xmas{background:var(--navy);color:#fff;border-radius:14px;padding:22px}
+:root[data-theme=dark] .xmas{color:#0B1E22}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .xmas{color:#0B1E22}}
+.xmas h2::before{background:var(--yel)}
+.xmas a{color:inherit;font-weight:600}
+.xmas ul{margin:10px 0 0;padding-left:18px}.xmas li{margin:5px 0}
+details{font-size:14px;padding-block:10px 40px}
+details summary{cursor:pointer;font-weight:600}
+.pending{border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:13px}.stack td.r{text-align:left}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <span class="tag">Kallibr Training · 1–17 December 2026</span>
+  <h1>December marketing so far</h1>
+  <p class="lede" id="lede"></p>
+  <p class="note">December is a part month: 1–17 Dec for ads, leads, email and website; course starts to 18 Dec for cash bookings. Rates are per day so months compare fairly.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+  <p class="mut">Ad spend was cut on purpose ahead of the 19 Dec shutdown, so its drop is shown in grey.</p>
+
+  <section id="leads">
+    <h2>Leads by source</h2>
+    <p class="mut">HubSpot contacts by original source and month of their latest form conversion. Offline imports are left out.</p>
+    <div class="g2">
+      <div class="card"><h3>Online leads by month</h3><div class="leg" id="leadleg"></div><div class="bars" id="leadbars"></div></div>
+      <div class="card"><h3>Online leads per day</h3><div class="bars" id="leadday"></div>
+        <p class="mut">AI referrals (ChatGPT and similar): 3 in Sep, 3 in Oct, 13 in Nov and 12 in Dec so far.</p></div>
+    </div>
+  </section>
+
+  <section id="ads">
+    <h2>Google Ads</h2>
+    <p class="mut">Cost per conversion is Google Ads cost divided by its tracked conversions (enquiries, calls, bookings). It is not cost per enrolment.</p>
+    <div class="g2">
+      <div class="card"><h3>Spend per day</h3><div class="bars" id="spendday"></div></div>
+      <div class="card"><h3>Conversions per day</h3><div class="bars" id="convday"></div></div>
+      <div class="card"><h3>Cost per conversion</h3><div class="bars" id="cpa"></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h3>December campaigns, 1–17 Dec</h3>
+        <div class="tw"><table><thead><tr><th>Campaign</th><th class="r">Spend</th><th class="r">Conv.</th><th class="r">Cost / conv.</th></tr></thead><tbody id="camps"></tbody></table></div>
+        <p class="mut">Red: cost per conversion above $200. These ten campaigns hold all but $17 of the month's spend.</p></div>
+      <div class="card"><h3>Spend mix, November vs December</h3>
+        <div class="tw"><table><thead><tr><th>Category</th><th class="r">Nov share</th><th class="r">Dec share</th><th class="r">Nov cost / conv.</th><th class="r">Dec cost / conv.</th></tr></thead><tbody id="split"></tbody></table></div>
+        <p class="mut">Same ad group mapping as the November dashboard. Other is every ad group outside High Risk and Health &amp; Safety.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>High Risk and Health &amp; Safety ad groups, 1–17 Dec</h3>
+      <div class="tw"><table class="stack"><thead><tr><th>Ad group</th><th>Category</th><th>States</th><th class="r">Spend</th><th class="r">Conv.</th><th class="r">Cost / conv.</th></tr></thead><tbody id="groups"></tbody></table></div></div>
+  </section>
+
+  <section id="email">
+    <h2>Email</h2>
+    <div class="g2">
+      <div class="card"><h3>HubSpot emails delivered</h3><div class="bars" id="edmdel"></div><p class="mut">December is 1–17 Dec. HubSpot only, as in November.</p></div>
+      <div class="card"><h3>HubSpot open rate</h3><div class="bars" id="edmopen"></div><p class="mut">December's rate leaves out bot opens; earlier months may count them, so part of the gap is method.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>December sends, HubSpot and Customer.io</h3>
+      <p class="mut" id="platline"></p>
+      <div class="tw"><table class="stack"><thead><tr><th>Date</th><th>Platform</th><th>Email</th><th>Audience</th><th>State</th><th class="r">Delivered</th></tr></thead><tbody id="sends"></tbody></table></div></div>
+  </section>
+
+  <section id="web">
+    <h2>Website</h2>
+    <div class="g2">
+      <div class="card"><h3>Page views per day</h3><div class="bars" id="views"></div><p class="mut">GA4 [Main] property.</p></div>
+      <div class="card"><h3>Most-viewed pages, 1–17 Dec</h3><div class="bars" id="pages"></div></div>
+    </div>
+    <div class="pending" style="margin-top:14px">Channel mix (direct, paid, organic, email) will be added from the GA4 traffic acquisition export.</div>
+  </section>
+
+  <section id="cash">
+    <h2>Cash bookings</h2>
+    <p class="mut">Booking value from individuals paying cash, by course start date. QLD is Brisbane; Gold Coast is left out, as in November.</p>
+    <div class="g2">
+      <div class="card"><h3>Booking value per trading day</h3><div class="bars" id="cashday"></div></div>
+      <div class="card"><h3>By state, November vs December</h3>
+        <div class="tw"><table><thead><tr><th>State</th><th class="r">Nov</th><th class="r">Dec to 18th</th><th class="r">Dec share</th></tr></thead><tbody id="cashstate"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="xmas">
+    <h2>Christmas campaign</h2>
+    <ul>
+      <li>Closure emails went to all three states on 17 Dec, with first-week-back January dates and a call-us line for private courses.</li>
+      <li>Christmas post live on <a href="https://www.facebook.com/share/p/1A5wom7AjV/">Facebook</a> and <a href="https://www.instagram.com/p/DhCFm1vKNlS/">Instagram</a> on 17 Dec.</li>
+      <li>Google Ads budgets drop on 19 Dec, restart on 2 Jan and step up on 11 Jan, with a daily spend alert.</li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>Where the numbers come from</summary>
+    <ul>
+      <li>Google Ads: campaign and ad group reports, 1–17 Dec. Earlier months from the November dashboard.</li>
+      <li>Leads: HubSpot contacts by original source, offline imports excluded.</li>
+      <li>Email: HubSpot monthly overview; send list from the Email &amp; SMS calendar.</li>
+      <li>Website: GA4 [Main] pages and screens, 1–17 Dec.</li>
+      <li>Cash bookings: Daily Bookings Report of 16 Dec. November's Brisbane total in that report is about $2,200 lower than first published, as bookings moved.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+{
+const M=[
+ {m:'Sep',p:'Sep 1–29',days:29,del:133635,open:.1161,pv:28866,spend:30043.89,conv:338.61,cash:125540.29,cdays:30,qld:58720.69,nsw:31354.6,vic:35465,L:{paid:38,organic:28,direct:81,ai:3,other:1}},
+ {m:'Oct',p:'Oct 1–29',days:29,del:85877,open:.1142,pv:29010,spend:27342.94,conv:329.75,cash:99269.32,cdays:28,qld:57400.32,nsw:10905,vic:30964,L:{paid:71,organic:38,direct:84,ai:3,other:3}},
+ {m:'Nov',p:'Nov 1–30',days:30,del:131593,open:.1066,pv:34310,spend:24192.08,conv:243.76,cash:135992.25,cdays:30,qld:84656.85,nsw:30078.9,vic:21256.5,L:{paid:100,organic:65,direct:84,ai:13,other:5}},
+ {m:'Dec',p:'Dec 1–17',days:17,del:91075,open:.0862,pv:15786,spend:11908.13,conv:107.79,cash:54408.49,cdays:18,qld:30953.18,nsw:9624.31,vic:13831,L:{paid:47,organic:37,direct:43,ai:12,other:0}}];
+M.forEach(r=>{r.leads=Object.values(r.L).reduce((a,b)=>a+b,0);r.leads_day=r.leads/r.days;r.spend_day=r.spend/r.days;r.conv_day=r.conv/r.days;r.cpa=r.spend/r.conv;r.views_day=r.pv/r.days;r.cash_day=r.cash/r.cdays});
+const C=[['VIC COURSES',2432.35,14.49],['HS HEIGHTS',1969.2,17.25],['NSW LOW',1574.03,15.03],['NSW HIGH',1301,4.03],['QLD HIGH',1220.39,11.74],['QLD LOW',1159.61,6.72],['HS EARTHMOVING',998.26,18.48],['eLearning',521.63,13.99],['VIC R&D',512.21,1],['QLD R&D HIGH',202,4.06]];
+const SPLIT=[['High Risk',8390.35,75.74,2519.76,14.05],['Health & Safety',9249.55,67.83,4957.7,36.46],['Other',6552.19,100.19,4394.67,56.27]];
+const G=[['Work at Heights NAT','H&S','National',1969.2,17.25],['Forklift','High Risk','NSW, QLD',1019.68,6],['First Aid Including CPR','H&S','VIC',679.13,1.25],['Confined Space (1 Day)','H&S','QLD',379.05,1.72],['C6 Crane','High Risk','NSW, QLD',351.1,1.99],['Confined Space (2 Day)','H&S','NSW',349.81,0],['Dogging','High Risk','QLD, VIC',321.97,1],['Remove Non-Friable Asbestos','H&S','VIC',309.01,1.5],['Spotting Course','H&S','VIC',287.71,3.74],['Work As A Safety Observer/Spotter','H&S','NSW',224.72,2],['Enter and Work in Confined Spaces','H&S','VIC',208.49,2],['High Risk Work Licences','High Risk','QLD, VIC',206.06,1],['Telehandler','H&S','NSW, QLD',188.38,4],['C6 Course','High Risk','VIC',183.94,0],['Electrical Safety Observer','H&S','QLD',149.05,1],['Rigging Basic','High Risk','QLD, VIC',138.63,3.06],['EWP Escape & Rescue','H&S','NSW',127.77,2],['Boom >11M','High Risk','NSW, QLD, VIC',90.21,1],['Extinguish Gas Fire','H&S','VIC',85.38,0],['Gantry Crane','High Risk','QLD',75.68,0],['Rigging Intermediate','High Risk','QLD',47.54,0],['Reach Stacker','High Risk','NSW',29.26,0],['Personnel & Materials Hoist','High Risk','QLD',20.69,0],['Mobile Crane - CN Licence','High Risk','QLD',17.53,0],['Vehicle Loading Crane (CV) >10M','High Risk','QLD',10.94,0],['Forklift - Course Code','High Risk','NSW, QLD',6.53,0]];
+const S=[['1 Dec','HubSpot','Booker NPS, 23–27 Nov','Bookers','All',124],['3 Dec','Customer.io','GL EOY 10% off','Bookers & Students','QLD',12968],['4 Dec','HubSpot','QLD Fill it up','Bookers & Students','QLD',16237],['7 Dec','HubSpot','Group offer or Buy 1 Train 2, QLD','Bookers & Students','QLD',16209],['8 Dec','Customer.io','GL EOY 10% off','Bookers & Students','QLD',12925],['8 Dec','HubSpot','Sunshine West new site, Buy 1 Train 2','Bookers & Students','VIC',3640],['8 Dec','HubSpot','Booker NPS, 30 Nov–5 Dec','Bookers','VIC',98],['9 Dec','HubSpot','EOY group booking or Buy 1 Train 2, NSW','Bookers & Students','NSW',8749],['10 Dec','HubSpot','QLD Earthmoving Jan 2027 dates','Bookers & Students','QLD',16163],['14 Dec','Customer.io','GL Christmas shutdown','Bookers & Students','QLD',12902],['15 Dec','HubSpot','Booker NPS, 7–12 Dec','Bookers','All',117],['17 Dec','HubSpot','NSW Christmas closure and first week back','Bookers & Students','NSW',8728],['17 Dec','HubSpot','QLD Christmas closure and first week back','Bookers & Students','QLD',16124],['17 Dec','HubSpot','VIC Christmas closure and first week back','Bookers & Students','VIC',3653]];
+const P=[['Home page',2714],['/courses.html',1164],['Forklift',562],['Work safely at heights',532],['Earthmoving operator bundle',431],['/courses',404],['Dogging (DG) licence',392],['EWP boom over 11m',392],['Salisbury QLD facility',307],['Basic rigging (RB) licence',296]];
+
+const f0=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}),
+ f2=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:2,maximumFractionDigits:2}),
+ n0=new Intl.NumberFormat('en-AU',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('en-AU',{minimumFractionDigits:1,maximumFractionDigits:1}),
+ pc1=v=>(v*100).toFixed(1)+'%',pc0=v=>Math.round(v*100)+'%';
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=M[3],N=M[2];
+
+$('lede').innerHTML=`Online leads ran at <b>${n1.format(D.leads_day)}</b> a day against ${n1.format(N.leads_day)} in November. Google Ads cost <b>${f2.format(D.cpa)}</b> per conversion against ${f2.format(N.cpa)}, while daily ad spend came down as planned for the break.`;
+
+const K=[['Online leads per day','leads_day',n1.format,1],['Ad conversions per day','conv_day',n1.format,1],['Cost per conversion','cpa',f2.format,-1],['Ad spend per day','spend_day',f0.format,0],['Page views per day','views_day',n0.format,1],['Email open rate (HubSpot)','open',pc1,1],['Cash bookings per trading day','cash_day',f0.format,1]];
+$('tiles').innerHTML=K.map(([l,k,f,g])=>{const ch=D[k]/N[k]-1,s=g*Math.sign(ch);
+ return `<div class="tile"><p class="l">${l}</p><div class="v">${f(D[k])}</div><span class="c ${s>0?'good':s<0?'bad':'flat'}">${ch>0?'+':'−'}${pc0(Math.abs(ch))} vs Nov (${f(N[k])})</span></div>`}).join('');
+
+const bars=(id,items,fmt,color)=>{const mx=Math.max(...items.map(i=>i.v));
+ $(id).innerHTML=items.map(i=>`<div class="bar"><span class="lb">${esc(i.l)}</span><span class="t"><span class="f" style="width:${100*i.v/mx}%;background:${i.c||color}"></span></span><span class="n">${fmt(i.v)}</span></div>`).join('')};
+const monthly=(id,k,fmt)=>bars(id,M.map(r=>({l:r.p,v:r[k],c:r.m==='Dec'?'var(--teal)':'var(--sky)'})),fmt);
+monthly('leadday','leads_day',n1.format);monthly('spendday','spend_day',f0.format);monthly('convday','conv_day',n1.format);
+monthly('cpa','cpa',f2.format);monthly('edmdel','del',n0.format);monthly('edmopen','open',pc1);monthly('views','views_day',n0.format);monthly('cashday','cash_day',f0.format);
+bars('pages',P.map(([l,v])=>({l,v})),n0.format,'var(--teal)');
+
+const LS=[['paid','Paid search','var(--teal)'],['organic','Organic search','var(--yel)'],['direct','Direct','var(--navy)'],['ai','AI referrals','var(--coral)'],['other','Email and referral','var(--plum)']];
+$('leadleg').innerHTML=LS.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('');
+const mx=Math.max(...M.map(r=>r.leads));
+$('leadbars').innerHTML=M.map(r=>`<div class="bar"><span class="lb">${r.p}</span><span class="t">${LS.map(([k,l,c])=>{const v=r.L[k];return `<span class="f" style="width:${100*v/mx}%;background:${c};color:${k==='organic'?'#0E2A2F':'#fff'}">${v/mx>.08?v:''}</span>`}).join('')}</span><span class="n">${r.leads}</span></div>`).join('');
+
+const cell=(v,cls='')=>`<td class="${cls}">${v}</td>`;
+$('camps').innerHTML=C.map(([c,s,v])=>{const a=s/v;return `<tr>${cell(esc(c))}${cell(f0.format(s),'r')}${cell(n1.format(v),'r')}${cell(f2.format(a),'r'+(a>200?' hot':''))}</tr>`}).join('');
+$('split').innerHTML=SPLIT.map(([c,ns,nc,ds,dc])=>`<tr>${cell(esc(c))}${cell(pc0(ns/24192.08),'r')}${cell(pc0(ds/11872.13),'r')}${cell(f2.format(ns/nc),'r')}${cell(f2.format(ds/dc),'r')}</tr>`).join('');
+const H=['Ad group','Category','States','Spend','Conv.','Cost / conv.'];
+$('groups').innerHTML=G.map(([g,c,st,s,v])=>{const a=v?s/v:null;const vals=[esc(g),c==='H&S'?'Health &amp; Safety':c,st,f0.format(s),n1.format(v),a?f2.format(a):'none'];
+ return '<tr>'+vals.map((x,i)=>`<td data-l="${H[i]}" class="${i>2?'r':''}${i===5&&(a===null||a>200)?' hot':''}">${x}</td>`).join('')+'</tr>'}).join('');
+const SH=['Date','Platform','Email','Audience','State','Delivered'];
+$('sends').innerHTML=S.map(r=>'<tr>'+r.map((x,i)=>`<td data-l="${SH[i]}" class="${i===5?'r':''}">${i===1?`<span class="pill ${x==='HubSpot'?'p-hs':'p-cio'}">${x}</span>`:i===5?n0.format(x):esc(x)}</td>`).join('')+'</tr>').join('');
+const tot=p=>S.filter(r=>r[1]===p).reduce((a,r)=>a+r[5],0);
+$('platline').textContent=`From the Email & SMS calendar: ${n0.format(tot('HubSpot'))} delivered on HubSpot and ${n0.format(tot('Customer.io'))} on Customer.io (Gold Coast), ${n0.format(tot('HubSpot')+tot('Customer.io'))} in all.`;
+const dt=D.qld+D.nsw+D.vic;
+$('cashstate').innerHTML=[['QLD (Brisbane)','qld'],['NSW','nsw'],['VIC','vic']].map(([l,k])=>`<tr>${cell(l)}${cell(f0.format(N[k]),'r')}${cell(f0.format(D[k]),'r')}${cell(pc0(D[k]/dt),'r')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
