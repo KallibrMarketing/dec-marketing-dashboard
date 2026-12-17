@@ -1,204 +1,738 @@
-<!doctype html>
-<html lang="en-AU">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>December marketing report</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kallibr Marketing Dashboard December 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
-:root{color-scheme:light dark;
---teal:#009F9C;--yel:#FFDB2E;--navy:#16404D;--coral:#D9583E;--grey:#9AAEB3;
---bg:#fff;--ink:#10272D;--mut:#566E75;--line:#DCE5E6;--track:#EEF3F3;--good:#00796F;--bad:#C2361F}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0D1F23;--ink:#E8F1F2;--mut:#9DB3B8;--line:#26434A;--track:#1A353B;--good:#43C9BB;--bad:#FF7B63;--navy:#5E93A5}}
-:root[data-theme=dark]{--bg:#0D1F23;--ink:#E8F1F2;--mut:#9DB3B8;--line:#26434A;--track:#1A353B;--good:#43C9BB;--bad:#FF7B63;--navy:#5E93A5}
-*{box-sizing:border-box;min-width:0}
-::selection{background:var(--yel);color:#10272D}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-main{max-width:1040px;margin:0 auto;padding:40px max(5vw,16px) 64px}
-header{border-top:6px solid var(--teal);padding-top:24px}
-h1{font:700 clamp(30px,4.6vw,44px)/1.08 Archivo,Arial,sans-serif;margin:0}
-.meta{color:var(--mut);margin:8px 0 0}
-h2{font:700 22px/1.2 Archivo,Arial,sans-serif;margin:0 0 4px}
-section{padding-top:36px;margin-top:36px;border-top:1px solid var(--line)}
-p{max-width:70ch;margin:0}
-.note{color:var(--mut);font-size:15px;margin-top:8px}
-ol.keys{margin:24px 0 0;padding-left:1.3em;display:grid;gap:10px;max-width:72ch}
-ol.keys li::marker{font-weight:600;color:var(--teal)}
-b.n{font-weight:600}
-.tw{overflow-x:auto;margin-top:16px}
-table{width:100%;border-collapse:collapse}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-weight:600;font-size:15px;color:var(--mut)}
-td.r,th.r{text-align:right;white-space:nowrap}
-td.dec{font-weight:600}
-td.good{color:var(--good);font-weight:600}td.bad{color:var(--bad);font-weight:600}td.flat{color:var(--mut)}
-td.hot{color:var(--bad);font-weight:600}
-.two{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:8px}
-.bars{display:grid;gap:10px;margin-top:16px}
-.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center}
-.bar .t{height:26px;background:var(--track);display:flex}
-.bar .f{height:100%;font-size:13px;font-weight:600;line-height:26px;padding-left:6px;overflow:hidden;white-space:nowrap}
-.bar .v{text-align:right;font-weight:600}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin-top:12px;color:var(--mut)}
-.leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
-ul.plain{margin:14px 0 0;padding-left:1.2em;display:grid;gap:8px;max-width:72ch}
-details{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-summary:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-a{color:var(--teal);text-underline-offset:3px}
-footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 8.5em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--mut)}}
-@media print{main{padding:0}section{break-inside:avoid}details{display:none}}
+:root {
+  --color-bg: #F5F6F3; --color-panel: #FFFFFF; --color-fg: #0F2233; --color-fg-muted: #5B6873;
+  --color-border-line: #D8DDD8; --color-bad: #A6403A;
+  --cds-radius: 14px; --cds-chart-grid: #E3E7E3; --cds-chart-reference: #8A94A0;
+  --cds-surface-popover: #FFFFFF; --cds-border: #D8DDD8; --cds-shadow-popover: 0 4px 16px rgba(15,34,51,.15);
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-font-size-caption: 12px; --cds-text-secondary: #5B6873;
+  --font-anthropic-sans: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, 'Times New Roman', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0F1A22; --color-panel: #16232C; --color-fg: #EDF1F2; --color-fg-muted: #9AA7AF;
+    --color-border-line: #2A3944; --color-bad: #E58077; --cds-chart-grid: #24323C; --cds-chart-reference: #78848D;
+    --cds-surface-popover: #1D2D38; --cds-border: #2A3944; --cds-text-secondary: #9AA7AF;
+  }
+}
+html, body { margin: 0; background: var(--color-bg); }
+body { color: var(--color-fg); -webkit-font-smoothing: antialiased; }
+.page { padding: 40px 28px 56px; }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <h1>December marketing report</h1>
-  <p class="meta">Kallibr Training · 1–17 December 2026 · compared with November per day, as December is a part month</p>
-  <ol class="keys" id="keys"></ol>
-</header>
+<div class="page">
+<script>
+(function () {
+  const DATA = {"edm_monthly": [{"label": "Nov", "axis": "Nov-26", "sent": 132108, "delivered": 131593, "open_rate": 0.10662421253410136, "click_rate": 0.004217549565706383}, {"label": "Dec", "axis": "Dec 1\u201317", "sent": null, "delivered": 91075, "open_rate": 0.0861707384024156, "click_rate": 0.0030304693933571234}], "web_monthly": [{"label": "Nov", "axis": "Nov 1\u201330", "days": 30, "page_views": 34310, "views_per_day": 1143.6666666666667, "direct_sessions": 12639, "email_sessions": 1279, "paid_search_sessions": 3817, "direct_share": 0.5570295284266197, "email_share": 0.05636844424856765, "paid_search_share": 0.16822388717496695}, {"label": "Dec", "axis": "Dec 1\u201317", "days": 17, "page_views": 15786, "views_per_day": 928.5882352941177, "direct_sessions": null, "email_sessions": null, "paid_search_sessions": null, "direct_share": null, "email_share": null, "paid_search_share": null}], "ads_monthly": [{"label": "Nov", "axis": "Nov 1\u201330", "days": 30, "spend": 24192.08, "clicks": 3966, "conversions": 243.76, "impressions": 62598, "cpa": 99.24548736462096, "conv_rate": 0.06146243066061523, "spend_per_day": 806.4026666666667, "conv_per_day": 8.125333333333334, "impressions_per_day": 2086.6}, {"label": "Dec", "axis": "Dec 1\u201317", "days": 17, "spend": 11908.13, "clicks": 2167, "conversions": 107.79, "impressions": 35092, "cpa": 110.47527599962889, "conv_rate": 0.04974157821873558, "spend_per_day": 700.4782352941176, "conv_per_day": 6.340588235294118, "impressions_per_day": 2064.235294117647}], "cash_monthly": [{"label": "Nov", "axis": "Nov 1\u201330", "days": 30, "booking_value": 135992.25, "qld": 84656.85, "nsw": 30078.9, "vic": 21256.5, "value_per_day": 4533.075}, {"label": "Dec", "axis": "Dec 1\u201318", "days": 18, "booking_value": 54408.49, "qld": 30953.18, "nsw": 9624.31, "vic": 13831.0, "value_per_day": 3022.693888888889}], "leads_monthly": [{"label": "Nov", "per_day": 8.9}, {"label": "Dec", "per_day": 8.176470588235293}], "dec_split": [{"key": "hr", "category": "High Risk", "spend": 2519.76, "conversions": 14.05}, {"key": "hs", "category": "Health & Safety", "spend": 4957.7, "conversions": 36.46}, {"key": "other", "category": "Other", "spend": 4394.67, "conversions": 56.27}], "dec_groups_hr": [{"ad_group": "Forklift", "states": "NSW, QLD", "spend": 1019.68, "conversions": 6.0, "cpa": 169.95}, {"ad_group": "C6 Crane", "states": "NSW, QLD", "spend": 351.1, "conversions": 1.99, "cpa": 176.43}, {"ad_group": "Dogging", "states": "QLD, VIC", "spend": 321.97, "conversions": 1.0, "cpa": 321.97}, {"ad_group": "High Risk Work Licences", "states": "QLD, VIC", "spend": 206.06, "conversions": 1.0, "cpa": 206.06}, {"ad_group": "C6 Course", "states": "VIC", "spend": 183.94, "conversions": 0.0, "cpa": null}, {"ad_group": "Rigging Basic", "states": "QLD, VIC", "spend": 138.63, "conversions": 3.06, "cpa": 45.3}, {"ad_group": "Boom >11M", "states": "NSW, QLD, VIC", "spend": 90.21, "conversions": 1.0, "cpa": 90.21}, {"ad_group": "Gantry Crane", "states": "QLD", "spend": 75.68, "conversions": 0.0, "cpa": null}, {"ad_group": "Rigging Intermediate", "states": "QLD", "spend": 47.54, "conversions": 0.0, "cpa": null}, {"ad_group": "Reach Stacker", "states": "NSW", "spend": 29.26, "conversions": 0.0, "cpa": null}, {"ad_group": "Personnel & Materials Hoist", "states": "QLD", "spend": 20.69, "conversions": 0.0, "cpa": null}, {"ad_group": "Mobile Crane - CN Licence", "states": "QLD", "spend": 17.53, "conversions": 0.0, "cpa": null}, {"ad_group": "Vehicle Loading Crane (CV) >10M", "states": "QLD", "spend": 10.94, "conversions": 0.0, "cpa": null}, {"ad_group": "Forklift - Course Code", "states": "NSW, QLD", "spend": 6.53, "conversions": 0.0, "cpa": null}], "dec_groups_hs": [{"ad_group": "Work at Heights NAT", "states": "National", "spend": 1969.2, "conversions": 17.25, "cpa": 114.16}, {"ad_group": "First Aid Including CPR", "states": "VIC", "spend": 679.13, "conversions": 1.25, "cpa": 543.3}, {"ad_group": "Confined Space (1 Day)", "states": "QLD", "spend": 379.05, "conversions": 1.72, "cpa": 220.38}, {"ad_group": "Confined Space (2 Day)", "states": "NSW", "spend": 349.81, "conversions": 0.0, "cpa": null}, {"ad_group": "Remove Non-Friable Asbestos", "states": "VIC", "spend": 309.01, "conversions": 1.5, "cpa": 206.01}, {"ad_group": "Spotting Course", "states": "VIC", "spend": 287.71, "conversions": 3.74, "cpa": 76.93}, {"ad_group": "Work As A Safety Observer/Spotter", "states": "NSW", "spend": 224.72, "conversions": 2.0, "cpa": 112.36}, {"ad_group": "Enter and Work in Confined Spaces", "states": "VIC", "spend": 208.49, "conversions": 2.0, "cpa": 104.25}, {"ad_group": "Telehandler", "states": "NSW, QLD", "spend": 188.38, "conversions": 4.0, "cpa": 47.09}, {"ad_group": "Electrical 'Safety Observer'", "states": "QLD", "spend": 149.05, "conversions": 1.0, "cpa": 149.05}, {"ad_group": "EWP Escape & Rescue", "states": "NSW", "spend": 127.77, "conversions": 2.0, "cpa": 63.88}, {"ad_group": "Extinguish Gas Fire", "states": "VIC", "spend": 85.38, "conversions": 0.0, "cpa": null}], "dec_gantry": [{"scenario": "Gantry Crane linked to Overhead Gantry Crane (RIIHAN305D)", "hr_spend": 2444.0800000000004, "hr_conversions": 14.05, "hr_cpa": 173.955871886121, "hr_share": 0.20586701796560516, "hs_spend": 5033.38, "hs_conversions": 36.46, "hs_cpa": 138.05211190345585, "hs_share": 0.42396604484620704}]};
+  const calcs = {};
+  window.dash = {
+    data: (id) => (id in DATA ? { status: 'ok', data: DATA[id] } : id in calcs ? { status: 'ok', data: calcs[id] } : { status: 'missing', data: [] }),
+    calc: (id, o) => { calcs[id] = o.fn(...o.inputs.map((i) => DATA[i])); },
+    onData: (fn) => {
+      fn();
+      let t;
+      new ResizeObserver(() => { clearTimeout(t); t = setTimeout(fn, 80); }).observe(document.querySelector('.kb'));
+    },
+    setLink: () => {}
+  };
+})();
+</script>
+<style>
+.kb {
+  --kb-teal: #009F9C; --kb-navy: #0F2233; --kb-yellow: #FFDB2E; --kb-rust: #A6403A;
+  --kb-teal-tint: color-mix(in srgb, var(--kb-teal) 14%, var(--color-panel));
+  --kb-rust-tint: color-mix(in srgb, var(--kb-rust) 12%, var(--color-panel));
+  max-width: 1240px; margin: 0 auto; padding: 8px 0 40px;
+  font-family: var(--font-anthropic-sans); color: var(--color-fg);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.kb[data-kb-theme="dark"] { --kb-teal: #2FC2BE; --kb-navy: #C7D3DA; --kb-yellow: #FFE066; --kb-rust: #E58077; }
+.kb * { box-sizing: border-box; }
 
-<section id="scorecard">
-  <h2>Scorecard</h2>
-  <p class="note">Per-day rates so months of different length compare fairly. Green is better than November, red is worse. Ad spend is grey because it was cut on purpose before the break.</p>
-  <div class="tw"><table>
-    <thead><tr><th>Measure</th><th class="r">Sep</th><th class="r">Oct</th><th class="r">Nov</th><th class="r">Dec 1–17</th><th class="r">vs Nov</th></tr></thead>
-    <tbody id="score"></tbody>
-  </table></div>
-</section>
+.kb-nav { display: inline-flex; gap: 2px; margin-bottom: 26px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px; }
+.kb-nav-btn { font: inherit; font-size: 13px; font-weight: 500; color: var(--color-fg-muted); background: transparent; border: none; padding: 9px 20px; cursor: pointer; border-radius: 999px; transition: background .15s ease, color .15s ease; }
+.kb-nav-btn.active { color: var(--color-bg); background: var(--kb-navy); }
+.kb-nav-btn:not(.active):hover { color: var(--kb-teal); }
 
-<section id="leads">
-  <h2>Leads close to November; AI referrals growing</h2>
-  <p class="note">HubSpot contacts by original source, by month of their latest form. Offline imports are excluded. December covers 17 days.</p>
-  <div class="leg" id="leg"></div>
-  <div class="bars" id="leadbars"></div>
-</section>
+.kb-masthead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--color-border-line); padding-bottom: 26px; margin-bottom: 8px; }
+.kb-logo { height: 30px; width: auto; display: block; margin-bottom: 8px; }
+.kb[data-kb-theme="dark"] .kb-logo { background: #fff; padding: 6px 10px; border-radius: 4px; box-sizing: content-box; }
+.kb-h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; max-width: 20ch; }
+.kb-mast-right { text-align: right; font-size: 13.5px; color: var(--color-fg-muted); line-height: 1.6; }
+.kb-period { font-weight: 600; color: var(--color-fg); font-size: 15px; }
 
-<section id="ads">
-  <h2>Google Ads: lower spend, higher cost per conversion</h2>
-  <p class="note">Cost per conversion is ad cost divided by tracked enquiries, calls and bookings. It is not cost per enrolment.</p>
-  <div class="two">
-    <div>
-      <div class="tw"><table class="stack">
-        <thead><tr><th>Campaign, 1–17 Dec</th><th class="r">Spend</th><th class="r">Conv.</th><th class="r">Cost / conv.</th></tr></thead>
-        <tbody id="camps"></tbody>
-      </table></div>
-      <p class="note">Red: above $200 per conversion. These ten campaigns are all but $17 of December spend.</p>
+.kb-ledger { margin-top: 28px; border: 1px solid var(--color-border-line); background: var(--color-panel); border-radius: var(--cds-radius); overflow: hidden; box-shadow: 0 2px 6px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.07); }
+.kb-ledger-title { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); padding: 14px 20px; border-bottom: 1px solid var(--color-border-line); }
+.kb-kpi { width: 100%; border-collapse: collapse; }
+.kb-kpi th { text-align: right; font-size: 11.5px; font-weight: 500; color: var(--color-fg-muted); padding: 10px 20px 8px; border-bottom: 1px solid var(--color-border-line); }
+.kb-kpi th:first-child { text-align: left; }
+.kb-kpi td { padding: 13px 20px; font-size: 14px; border-bottom: 1px solid var(--color-border-line); text-align: right; }
+.kb-kpi tr:last-child td { border-bottom: none; }
+.kb-kpi td:first-child { text-align: left; font-weight: 500; }
+.kb-badge { display: inline-block; font-weight: 600; font-size: 12.5px; padding: 3px 11px; border-radius: 999px; }
+.kb-badge.good { background: #E5F4E4; color: #1E7B34; }
+.kb-badge.bad { background: #FBEBEB; color: #B3261E; }
+@media (prefers-color-scheme: dark) { .kb-badge.good { background: #1F3A26; color: #7FD394; } .kb-badge.bad { background: #44201E; color: #F2A39C; } }
+.kb-badge.flat { color: var(--color-fg-muted); background: transparent; }
+
+.kb-sec { margin-top: 40px; }
+.kb-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap; border-left: 4px solid var(--kb-teal); padding-left: 14px; margin-bottom: 16px; }
+.kb-sec-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 24px; margin: 0; }
+.kb-sec-line { font-size: 13.5px; color: var(--color-fg-muted); margin: 0; }
+.kb-sec-line b { font-weight: 600; color: var(--color-fg); }
+.kb-sec .kb-grid { margin-top: 0; }
+.kb-sec .kb-grid + .kb-subhead { margin-top: 30px; }
+.kb-subhead { margin: 0 0 14px; }
+.kb-sec .kb-grid + .kb-grid { margin-top: 22px; }
+.kb-scroll { max-height: 360px; overflow: auto; border-top: 1px solid var(--color-border-line); }
+.kb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.kb-tbl th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: 500; color: var(--color-fg-muted); padding: 8px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.kb-tbl th:first-child, .kb-tbl td:first-child { text-align: left; }
+.kb-tbl th:nth-child(2), .kb-tbl td:nth-child(2) { text-align: left; }
+.kb-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; }
+.kb-tbl td:first-child { font-weight: 500; }
+.kb-tbl td:nth-child(2) { color: var(--color-fg-muted); }
+.kb-subtitle { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 18px; margin: 0 0 4px; }
+.kb-subline { font-size: 13.5px; color: var(--color-fg-muted); margin: 0; }
+.kb-subline b { font-weight: 600; color: var(--color-fg); }
+.kb-val-in { font-size: 11px; font-weight: 600; fill: var(--color-bg); text-anchor: middle; font-family: var(--font-anthropic-sans); }
+.kb-grid.c2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.kb-grid.c3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.kb-grid { margin-top: 34px; display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.kb-grid.two { margin-top: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+.kb-panel { min-width: 0; position: relative; overflow: hidden; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 22px 22px 16px; box-shadow: 0 2px 6px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.07); transition: transform .18s ease, box-shadow .18s ease; }
+.kb-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--kb-teal), var(--kb-yellow)); }
+.kb-panel:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(15,34,51,.06), 0 14px 32px rgba(15,34,51,.10); }
+.kb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 17px; margin: 0 0 2px; }
+.kb-sub { font-size: 12px; color: var(--color-fg-muted); margin: 0 0 12px; }
+
+.kb-chart { position: relative; min-height: 262px; }
+.kb-chart svg { display: block; overflow: visible; }
+.kb-tick { font-size: 11px; fill: var(--color-fg-muted); font-family: var(--font-anthropic-sans); }
+.kb-val-sm { font-size: 10px; }
+.kb-val { font-size: 11px; font-weight: 600; fill: var(--color-fg); text-anchor: middle; font-family: var(--font-anthropic-sans); }
+.kb-axis-title { font-size: 11.5px; fill: var(--color-fg-muted); text-anchor: middle; font-family: var(--font-anthropic-sans); }
+.kb-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 6px; font-size: 12px; color: var(--color-fg-muted); }
+.kb-leg-item { display: inline-flex; align-items: center; }
+.kb-sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; flex: none; }
+.kb-leg-line { display: inline-block; width: 16px; border-top: 2px dashed var(--color-fg-muted); margin-right: 6px; flex: none; }
+.kb-tip { position: absolute; display: none; z-index: 5; pointer-events: none; white-space: nowrap; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); }
+.kb-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+.kb-tip-l { display: flex; align-items: center; }
+.kb-fail { display: flex; align-items: center; justify-content: center; min-height: 262px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.kb-fail-dot { width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); margin-right: .5rem; }
+
+.kb-prose p { font-size: 13.5px; line-height: 1.65; color: var(--color-fg-muted); margin: 0 0 10px; }
+.kb-prose p:last-child { margin-bottom: 0; }
+.kb b { font-weight: 600; color: var(--color-fg); }
+.kb-list { list-style: none; margin: 0; padding: 0; }
+.kb-list li { font-size: 13.5px; line-height: 1.6; color: var(--color-fg-muted); padding: 12px 0 12px 16px; border-bottom: 1px solid var(--color-border-line); position: relative; }
+.kb-list li:first-child { padding-top: 0; }
+.kb-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.kb-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.kb-list li:not(:first-child)::before { top: 19px; }
+.kb-list.good li::before { background: var(--kb-teal); }
+.kb-list.bad li::before { background: var(--kb-rust); }
+
+@media (max-width: 620px) {
+  .kb-kpi th, .kb-kpi td { padding: 9px 10px; font-size: 12.5px; }
+}
+@media print {
+  .kb-nav { display: none; }
+  .kb section[hidden] { display: block; }
+}
+</style>
+
+<div class="kb" data-kb-theme="light">
+  
+
+  <section id="dashboard">
+    <div class="kb-masthead">
+      <div>
+        <img class="kb-logo" alt="Kallibr Training">
+        <h1 class="kb-h1">Marketing Dashboard</h1>
+      </div>
+      <div class="kb-mast-right">
+        <div class="kb-period">December 2026 (to 17th)</div>
+        <div>EDM, Website Traffic, Google Ads, Cash Bookings &middot; December (1&ndash;17th, before the Christmas shutdown)</div>
+      </div>
     </div>
-    <div>
-      <div class="tw"><table>
-        <thead><tr><th>Spend mix</th><th class="r">Share Nov</th><th class="r">Share Dec</th><th class="r">Cost / conv. Nov</th><th class="r">Cost / conv. Dec</th></tr></thead>
-        <tbody id="split"></tbody>
-      </table></div>
-      <p class="note">Other is every ad group outside High Risk and Health &amp; Safety.</p>
+
+    <div class="kb-ledger">
+      <div class="kb-ledger-title">KPI summary: latest vs prior period</div>
+      <table class="kb-kpi" id="kpi-summary" data-source="kpi" data-row-key="metric">
+        <thead>
+          <tr>
+            <th data-field="metric">Metric</th>
+            <th data-field="september">November</th>
+            <th data-field="october">December</th>
+            <th data-field="change">Change</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
-  </div>
-</section>
 
-<section id="email">
-  <h2>Email, social and website</h2>
-  <ul class="plain" id="emailpts"></ul>
-  <details>
-    <summary>All 14 December email sends</summary>
-    <div class="tw"><table class="stack">
-      <thead><tr><th>Date</th><th>Platform</th><th>Email</th><th>State</th><th class="r">Delivered</th></tr></thead>
-      <tbody id="sends"></tbody>
-    </table></div>
-  </details>
-</section>
+    <div class="kb-sec" id="sec-email">
+      <div class="kb-sec-head">
+        <h2 class="kb-sec-title">Email (EDM)</h2>
+        <p class="kb-sec-line">vs November: delivered <b><span data-source="kpi" data-field="change" data-fmt="spct1" data-where="metric=EDM Delivered / Day">—</span></b>, open rate <b><span data-source="kpi" data-field="october" data-fmt="pct1" data-where="metric=EDM Open Rate">—</span></b></p>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">Delivered by month</h2>
+          <p class="kb-sub">Kallibr HubSpot (December is 1&ndash;17)</p>
+          <div class="kb-chart dash-skeleton" id="chart-edm-delivered" data-source="edm_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Open rate by month</h2>
+          <p class="kb-sub">Kallibr HubSpot (December excludes bot opens)</p>
+          <div class="kb-chart dash-skeleton" id="chart-edm-open" data-source="edm_monthly"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-sec" id="sec-website">
+      <div class="kb-sec-head">
+        <h2 class="kb-sec-title">Website</h2>
+        <p class="kb-sec-line">vs November: page views <b><span data-source="kpi" data-field="change" data-fmt="spct1" data-where="metric=Website Page Views / Day">—</span></b></p>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">Page views per day by month</h2>
+          <p class="kb-sub">GA4, daily average (December is 1&ndash;17)</p>
+          <div class="kb-chart dash-skeleton" id="chart-web-views" data-source="web_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Traffic channel mix by month</h2>
+          <p class="kb-sub">Sessions by channel, GA4. November shown; December to be added from the GA4 traffic export</p>
+          <div class="kb-chart dash-skeleton" id="chart-web-channels" data-source="web_monthly"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-sec" id="sec-ads">
+      <div class="kb-sec-head">
+        <h2 class="kb-sec-title">Google Ads</h2>
+        <p class="kb-sec-line">vs November: spend <b><span data-source="kpi" data-field="change" data-fmt="spct1" data-where="metric=Google Ads Spend / Day">—</span></b>, CPA <b><span data-source="kpi" data-field="change" data-fmt="spct1" data-where="metric=Google Ads CPA">—</span></b></p>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">Spend by month</h2>
+          <p class="kb-sub">Account total (Nov 1&ndash;30, Dec 1&ndash;17)</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-spend-month" data-source="ads_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Spend per day by month</h2>
+          <p class="kb-sub">Account total, daily average</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-spend" data-source="ads_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Conversions per day by month</h2>
+          <p class="kb-sub">Account total, daily average</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-conv" data-source="ads_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Impressions per day by month</h2>
+          <p class="kb-sub">Account total, daily average</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-impr" data-source="ads_monthly"></div>
+        </div>
+      </div>
+      <div class="kb-subhead">
+        <h3 class="kb-subtitle">High Risk vs Health &amp; Safety</h3>
+        <p class="kb-subline">December (1&ndash;17th): High Risk is <b><span data-source="split" data-field="spend_share" data-fmt="pct1" data-where="key=hr">—</span></b> of spend and <b><span data-source="split" data-field="conv_share" data-fmt="pct1" data-where="key=hr">—</span></b> of conversions, at <b><span data-source="split" data-field="cpa" data-fmt="usd2" data-where="key=hr">—</span></b> per conversion. Health &amp; Safety is <b><span data-source="split" data-field="spend_share" data-fmt="pct1" data-where="key=hs">—</span></b> of spend and <b><span data-source="split" data-field="conv_share" data-fmt="pct1" data-where="key=hs">—</span></b> of conversions, at <b><span data-source="split" data-field="cpa" data-fmt="usd2" data-where="key=hs">—</span></b>. Other is <b><span data-source="split" data-field="spend_share" data-fmt="pct1" data-where="key=other">—</span></b> of spend and <b><span data-source="split" data-field="conv_share" data-fmt="pct1" data-where="key=other">—</span></b> of conversions, at <b><span data-source="split" data-field="cpa" data-fmt="usd2" data-where="key=other">—</span></b>.</p>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">Share of spend and conversions</h2>
+          <p class="kb-sub">Google Ads, December (1&ndash;17th), by ad group</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-split" data-source="split"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Cost per conversion by category</h2>
+          <p class="kb-sub">Google Ads, December (1&ndash;17th), against the account average</p>
+          <div class="kb-chart dash-skeleton" id="chart-ads-cpa-cat" data-source="split"></div>
+        </div>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">High Risk ad groups</h2>
+          <p class="kb-sub">By spend. &dagger; Gantry Crane is counted as High Risk. If it links to Overhead Gantry Crane (RIIHAN305D) it moves to Health &amp; Safety: High Risk would be <span data-source="dec_gantry" data-field="hr_share" data-fmt="pct1" data-row="0">&mdash;</span> of spend at <span data-source="dec_gantry" data-field="hr_cpa" data-fmt="usd2" data-row="0">&mdash;</span> per conversion, and Health &amp; Safety <span data-source="dec_gantry" data-field="hs_share" data-fmt="pct1" data-row="0">&mdash;</span> at <span data-source="dec_gantry" data-field="hs_cpa" data-fmt="usd2" data-row="0">&mdash;</span>.</p>
+          <div class="kb-scroll"><table class="kb-tbl" id="tbl-hr" data-source="dec_groups_hr" data-row-key="ad_group"><thead><tr><th data-field="ad_group">Ad group</th><th data-field="states">States</th><th data-field="spend">Spend</th><th data-field="conversions">Conv.</th><th data-field="cpa">CPA</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Health &amp; Safety ad groups</h2>
+          <p class="kb-sub">By spend. Other (not shown) is eLearning, EWP Yellow Card, CSQ Funding, competitor, earthmoving and similar ad groups. Swing Stage and HS | EARTHMOVING are counted as Other.</p>
+          <div class="kb-scroll"><table class="kb-tbl" id="tbl-hs" data-source="dec_groups_hs" data-row-key="ad_group"><thead><tr><th data-field="ad_group">Ad group</th><th data-field="states">States</th><th data-field="spend">Spend</th><th data-field="conversions">Conv.</th><th data-field="cpa">CPA</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-sec" id="sec-cash">
+      <div class="kb-sec-head">
+        <h2 class="kb-sec-title">Cash Bookings</h2>
+        <p class="kb-sec-line">vs November: revenue per day <b><span data-source="kpi" data-field="change" data-fmt="spct1" data-where="metric=Cash Bookings Revenue / Day">—</span></b></p>
+      </div>
+      <div class="kb-grid c2">
+        <div class="kb-panel">
+          <h2 class="kb-title">Revenue per day by month</h2>
+          <p class="kb-sub">QLD / NSW / VIC individual participants by course start date, excl. GL (Nov 1&ndash;30, Dec starts 1&ndash;18)</p>
+          <div class="kb-chart dash-skeleton" id="chart-cash" data-source="cash_monthly"></div>
+        </div>
+        <div class="kb-panel">
+          <h2 class="kb-title">Booking value by state</h2>
+          <p class="kb-sub">Month totals (December is starts to 18th)</p>
+          <div class="kb-chart dash-skeleton" id="chart-cash-state" data-source="cash_monthly"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section id="cash">
-  <h2>Cash bookings by state</h2>
-  <p class="note">Value from individuals paying cash, by course start date. December covers starts to 18 Dec. QLD is Brisbane; Gold Coast is excluded, as in November.</p>
-  <div class="tw"><table>
-    <thead><tr><th>State</th><th class="r">Nov</th><th class="r">Dec to 18th</th><th class="r">Nov share</th><th class="r">Dec share</th></tr></thead>
-    <tbody id="cashstate"></tbody>
-  </table></div>
-</section>
 
-<section id="next">
-  <h2>January, already scheduled</h2>
-  <ul class="plain">
-    <li>Google Ads budgets restart on 2 Jan and step up on 11 Jan; VIC shared budget raised by hand on 4 and 11 Jan.</li>
-    <li>Heights pricing in aXc to be made consistent, then the website price updated.</li>
-    <li>Lead-to-enrolment tracking set up, so ads and email can be judged on enrolments, not enquiries.</li>
-    <li>Website channel mix added to this report once the GA4 export is in.</li>
-  </ul>
-  <details>
-    <summary>High Risk and Health &amp; Safety ad groups, 1–17 Dec</summary>
-    <div class="tw"><table class="stack">
-      <thead><tr><th>Ad group</th><th>Category</th><th>States</th><th class="r">Spend</th><th class="r">Conv.</th><th class="r">Cost / conv.</th></tr></thead>
-      <tbody id="groups"></tbody>
-    </table></div>
-  </details>
-</section>
-
-<footer>Sources: Google Ads campaign and ad group reports (1–17 Dec); HubSpot contacts and email overview; Email &amp; SMS calendar; GA4 [Main]; Daily Bookings Report, 16 Dec. September to November as published in the November report. November Brisbane cash in the 16 Dec report is about $2,200 lower than published, as bookings moved.</footer>
-</main>
+</div>
 
 <script>
-{
-const M=[
- {m:'Sep',days:29,del:133635,open:.1161,pv:28866,spend:30043.89,conv:338.61,cash:125540.29,cdays:30,qld:58720.69,nsw:31354.6,vic:35465,L:{paid:38,organic:28,direct:81,ai:3,other:1}},
- {m:'Oct',days:29,del:85877,open:.1142,pv:29010,spend:27342.94,conv:329.75,cash:99269.32,cdays:28,qld:57400.32,nsw:10905,vic:30964,L:{paid:71,organic:38,direct:84,ai:3,other:3}},
- {m:'Nov',days:30,del:131593,open:.1066,pv:34310,spend:24192.08,conv:243.76,cash:135992.25,cdays:30,qld:84656.85,nsw:30078.9,vic:21256.5,L:{paid:100,organic:65,direct:84,ai:13,other:5}},
- {m:'Dec',days:17,del:91075,open:.0862,pv:15786,spend:11908.13,conv:107.79,cash:54408.49,cdays:18,qld:30953.18,nsw:9624.31,vic:13831,L:{paid:47,organic:37,direct:43,ai:12,other:0}}];
-M.forEach(r=>{r.leads=Object.values(r.L).reduce((a,b)=>a+b,0);r.leads_day=r.leads/r.days;r.spend_day=r.spend/r.days;r.conv_day=r.conv/r.days;r.cpa=r.spend/r.conv;r.views_day=r.pv/r.days;r.cash_day=r.cash/r.cdays});
-const C=[['VIC COURSES',2432.35,14.49],['HS HEIGHTS',1969.2,17.25],['NSW LOW',1574.03,15.03],['NSW HIGH',1301,4.03],['QLD HIGH',1220.39,11.74],['QLD LOW',1159.61,6.72],['HS EARTHMOVING',998.26,18.48],['eLearning',521.63,13.99],['VIC R&D',512.21,1],['QLD R&D HIGH',202,4.06]];
-const SPLIT=[['High Risk',8390.35,75.74,2519.76,14.05],['Health & Safety',9249.55,67.83,4957.7,36.46],['Other',6552.19,100.19,4394.67,56.27]];
-const G=[['Work at Heights NAT','H&S','National',1969.2,17.25],['Forklift','High Risk','NSW, QLD',1019.68,6],['First Aid Including CPR','H&S','VIC',679.13,1.25],['Confined Space (1 Day)','H&S','QLD',379.05,1.72],['C6 Crane','High Risk','NSW, QLD',351.1,1.99],['Confined Space (2 Day)','H&S','NSW',349.81,0],['Dogging','High Risk','QLD, VIC',321.97,1],['Remove Non-Friable Asbestos','H&S','VIC',309.01,1.5],['Spotting Course','H&S','VIC',287.71,3.74],['Work As A Safety Observer/Spotter','H&S','NSW',224.72,2],['Enter and Work in Confined Spaces','H&S','VIC',208.49,2],['High Risk Work Licences','High Risk','QLD, VIC',206.06,1],['Telehandler','H&S','NSW, QLD',188.38,4],['C6 Course','High Risk','VIC',183.94,0],['Electrical Safety Observer','H&S','QLD',149.05,1],['Rigging Basic','High Risk','QLD, VIC',138.63,3.06],['EWP Escape & Rescue','H&S','NSW',127.77,2],['Boom >11M','High Risk','NSW, QLD, VIC',90.21,1],['Extinguish Gas Fire','H&S','VIC',85.38,0],['Gantry Crane','High Risk','QLD',75.68,0],['Rigging Intermediate','High Risk','QLD',47.54,0],['Reach Stacker','High Risk','NSW',29.26,0],['Personnel & Materials Hoist','High Risk','QLD',20.69,0],['Mobile Crane - CN Licence','High Risk','QLD',17.53,0],['Vehicle Loading Crane (CV) >10M','High Risk','QLD',10.94,0],['Forklift - Course Code','High Risk','NSW, QLD',6.53,0]];
-const S=[['1 Dec','HubSpot','Booker NPS, 23–27 Nov','All',124],['3 Dec','Customer.io','GL EOY 10% off','QLD',12968],['4 Dec','HubSpot','QLD Fill it up','QLD',16237],['7 Dec','HubSpot','Group offer or Buy 1 Train 2, QLD','QLD',16209],['8 Dec','Customer.io','GL EOY 10% off','QLD',12925],['8 Dec','HubSpot','Sunshine West new site, Buy 1 Train 2','VIC',3640],['8 Dec','HubSpot','Booker NPS, 30 Nov–5 Dec','VIC',98],['9 Dec','HubSpot','EOY group booking or Buy 1 Train 2, NSW','NSW',8749],['10 Dec','HubSpot','QLD Earthmoving Jan 2027 dates','QLD',16163],['14 Dec','Customer.io','GL Christmas shutdown','QLD',12902],['15 Dec','HubSpot','Booker NPS, 7–12 Dec','All',117],['17 Dec','HubSpot','NSW Christmas closure and first week back','NSW',8728],['17 Dec','HubSpot','QLD Christmas closure and first week back','QLD',16124],['17 Dec','HubSpot','VIC Christmas closure and first week back','VIC',3653]];
+(function () {
+  const root = document.querySelector('.kb');
+  if (!root) return;
+  const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABJsAAAGOCAYAAAAw1AKSAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA21pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQ4IDc5LjE2NDAzNiwgMjAxOS8wOC8xMy0wMTowNjo1NyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYjIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpkYWRmNDBkMS00MDQ0LTRhYTAtYTBiYS00N2YwODM5MzY5NGYiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6RDVDRjc3REYxQjE4MTFFQkIwOTlFNDlEMzcxMzkzNEEiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6RDVDRjc3REUxQjE4MTFFQkIwOTlFNDlEMzcxMzkzNEEiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDIxLjAgKE1hY2ludG9zaCkiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpEQjJDRURGMDBCNzMxMUVCQjA1RkYwOTMzREExQTlCMSIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpEQjJDRURGMTBCNzMxMUVCQjA1RkYwOTMzREExQTlCMSIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PojvCIgAAGx0SURBVHja7N0FuB3F+cfxCcECwd1dAyXY4lrsD8XhXFyKlmJFi1txKO7u3EMp7hYctgUCNBA8uEMCIYFAyP/3spMSaBJublZmzn4/z/M+m9Jkd2Z2d3b3PbOzXYYNG+YAAAAAAACAPIxDEwAAAAAAACAvJJsAAAAAAACQG5JNAAAAAAAAyA3JJgAAAAAAAOSGZBMAAAAAAAByQ7IJAAAAAAAAuSHZBAAAAAAAgNyQbAIAAAAAAEBuSDYBAAAAAAAgNySbAAAAAAAAkBuSTQAAAAAAAMgNySYAAAAAAADkhmQTAAAAAAAAckOyCQAAAAAAALkh2QQAAAAAAIDckGwCAAAAAABAbkg2AQAAAAAAIDckmwAAAAAAAJAbkk0AAAAAAADIDckmAAAAAAAA5IZkEwAAAAAAAHJDsgkAAAAAAAC5IdkEAAAAAACA3JBsAgAAAAAAQG5INgEAAAAAACA3JJsAAAAAAACQG5JNAAAAAAAAyA3JJgAAAAAAAOSGZBMAAAAAAAByQ7IJAAAAAAAAuSHZBAAAAAAAgNyQbAIAAAAAAEBuSDYBAAAAAAAgNySbAAAAAAAAkBuSTQAAAAAAAMgNySYAAAAAAADkhmQTAAAAAAAAckOyCQAAAAAAALkh2QQAAAAAAIDckGwCAAAAAABAbkg2AQAAAAAAIDckmwAAAAAAAJAbkk0AAAAAAADIDckmAAAAAAAA5IZkEwAAAAAAAHJDsgkAAAAAAAC5IdkEAAAAAACA3JBsAgAAAAAAQG5INgEAAAAAACA3JJsAAAAAAACQG5JNAAAAAAAAyA3JJgAAAAAAAOSGZBMAAAAAAAByQ7IJAAAAAAAAuSHZBAAAAAAAgNyQbAIAAAAAAEBuSDYBAAAAAAAgN+PWteJdunQZ63U02puTarGAYhbFDIrJFBO6LIn3reJrxUeKDxR9m22Nj1upDVX/8bSYXzGbYibFlL7+FoMVgxSfKj5UvKZ4S23wYwvVv4uv+zyKGRXTKLoruim+823Q3+//t/0x8G0rHQNJkkzlz4GZfBt09/vf+XPgK7//31e8lKbpl3S7AAAAAOpi2LBhtax3l9pWvJPJpkZ7c2YttlRsofjdGP5zSzjcoLiq2dZ4IcZ2U/0n1mJDxdaKlRQTjME/t8TDnVZ/xT1qg6ER1n8cX+9tFOsqphqDf/6D4jHFtYqm6j8gxmMgSZJ5tdhWsanLEm1j4mWrux0DaZq+waUHAAAAQCsj2VS3io9hsqnR3lxQi4MVmym65lCEhxVHN9saD8bQXqr/FFrs5WPyHFb5luIkxaVqgyER1N9GAW6uOMhlI3nG1jeKcxWnqf4fxnAMJEmytBaHKtbJaZW32DmQpumzXIIAAAAAtCKSTXWreAeTTY32pr0ad4xiN5dPkunX7lDs0WxrvBViO/mRPDsojndjNoqno+z1uj+r/veFeqyoDZbR4jzFIgWsfqDiCMWZaoMfQqx/kiT2iuipLku2FeFyxYFpmn7CpQgAAABAKyHZVLeKdyDZ1GhvLq/F9S6bj6ZINreRJVwuD6mNVP/ptbhGsWoJm7tAsXdIcxr50Ux/UxxYwub+pWgLLemYJIm9Mnmpy2c02+h8rtg6TdO7uBwBAAAAaBUkm+pW8d9INjXam3/W4gxXzGimUblYsWsIcxmp/ktqcZtiuhI3+5xiXdX//QDqb68N2mteK5S4WZtMfFPV//6q658kiZ0gJygOKHnTR6ZpehSXJAAAAACtgGRT3So+mmRTo715tBaHVVS0260IzbbG4KraRvX/vcsSLRNXsHmbRH011f/1Cutvk8DfrehRwea/V2yl+jerqn+SJJZgtdFM21RUhAsVu6ZpWs/OCQAAAEDLqGvOZRx2/S812puHuOoSTeYPimtVjq4V1X9Zl41omrii+s+meNAnfKqov41ousdVk2gy4/n9v04VG/cjmizZs02F58DOitPpjQAAAAAgTiSbRqAH/K1dNkdP1TZQnFlB/edy2ciqbhXXfxbFnSrPxCXX3xI9lmhbsOL6W6LxBpVn8Qq2bV+b+2MA58CeSZLsQ68EAAAAAPEh2eTpwd4+Z39+QEXaTWXarMT6T6CFvbo1RSD1X1hxTsnbtETjcoHU3xJ+Tf81xFIkSWKvTx4Z0Dlwosq0DL0TAAAAAMSFZJP7KdFiI0muVkwUWNHOV9nKmqD7cMVigdV/W9V/w5KOAfvy4AGB1X9OxSllbChJkkm0uCKwPsG+Bni1ytbNAQAAAACiQbIps6sLL9FibFTLqUVvpNHenF+L/QPdN2cW/Tqd1m9JjfMCrf+OKl8Zo3uOVMwUYP0t4XYQXRQAAAAAxKP2ySafyAj5U+tbqow9C97GMS6bmDpENlH4HgVvYyvFQgEfAycUufIkSWYtoY3Hxv4q47R01wAAAAAQB0Y2ObeTYqrAy/jXolbcaG/aZNgbB17/fVTObgXV386BQwKv/4oq54oFrt9GtY0XcP0ntGOArgoAAAAA4kCyybk/R1DGTRvtzekLWvcuii6B138aRaOgda+umLuux2mSJDayb7sI6r+Tyjo+3RUAAAAAhK/WyaZGe3NZF0eiwfbT5gXU30azbBHJ7tqqoPVuG0n91yvoy3QbKLpHUP8pFWvTZQMAAABA+Oo+smmDiMpaxFfZllNMHUn9V8072eK/QrhOJPW3V8nWjOS44nwFAAAAgBqre7Jp1YjKunSjvTlRzutcObJjdaWc17mkYtK6Hq9JknQpoE05XwEAAACg5mqbbGq0N+1Be9GIimyvvC2W8zqXjWy3LR34+oq2TM7rm8fFM7LNzJIkyUx02wAAAAAQtjqPbJogwvrPF/j6ijZ/zes/j0+ShtqeMZ4DAAAAAICc1T3ZFJt58lqRnxx81sjqP3vO65s7svp3U8yY4/pmi/AcmItuGwAAAADCVudkU9cIy9w90HWVZcqc1zdphG2QZ5mnirD+k9BtAwAAAEDYxqHuUckzQTRZhPXPO9EwYYRtMFGgx1NZYkwQAgAAAECt1DnZNCzCMv+Q47q+i7D+gzkG3NAc1/VthPUfQrcNAAAAAGGrc7JpaIRl/jrHdQ2MsP55l7l/hG0wINDjKcZzAAAAAABQgDonm36IsMwf5LWiZlvDHtpjSzh9lPP6PonwGPgk4PaM6hwAAAAAABSjzsmmGF8hejXw9RXtlZzX1zey+r/bbGt8E3B7xngOAAAAAAByVttkkx7abWTTx5EV+/nA11e0FwJfX9FezHl9Lyl+jKj+Ns8YySYAAAAACNy4Na9/L0VbJGV9u9nW6FdA/bePbH/l6eHIjteH8lxZmqZfJUnyjP64ZCT1f1JljnFi+5bXaG9202KCQIs30P+4ACD+vmbyAIs1TH3MgBzqNrEW49GHjt7gPj0n6taj96CAjsnxXb5fCs7Ld9pvg+k1gFz74B90Xg381bVoiP7boF+tq6v75VfUbfqaoXVs17onm+518SSb7itonfZFti4R1P99nch98lyh1vepOoPn9MdFa3wM3OPiSTbdw6UwWMcr9gq0bKu4/BPVAKrxZYBlskRTHkmwaxTr04dmBvfpOacWayhWVCyomEMxqf//bPGp4g3FfxQP2D19tx69v6igfbZQXBbgfjtDsTddBpBrH2wDFVb+1bXoWcXiI+kXrhzhfy+meK6OjTpOzQ+qG132ak4sJ0Cumm2ND13Oo2UKdG0s7VqQPtpfz0fUrnmzpOh1XAcBAGhNg/v0HFexteJxlyWSzlNsrljE+UTTCKZRLK3Y0d8ffKR/d7NiZVoSQIkWa7Q35/3Vf9uIZsnUOtnkhz3/M4Ki2gW3qFe+Lotkd11e0Hot2fJ9BPUvZD+lafqyFk9HUP8HVda36bIBAGg9g/v0tIcz+3CLjQZYthOrsNdfbFTCQ1rXY4pFaVUAY2Bnl42gtNh8hP++ywj/fbNR/Nv/vinVaG9212ItmjMzLk3gTv7VARWiU5ptjWEFrft6xbGKWQOu/y2q/0tFrNhGd6lTuMx3MKGyoZoXFLj+ExQ3BX4OnERXBQBAaxncp+eUWlzq8n2FcDnFv7Ruu8c/rFuP3szbB+C3ngk/Gf5nPRvOPsL/9clo5k22r9tPaP9EcYz/b2v6/2bzNE1S93YdhwOr8VzgD9pv+4twUfW3C/DfAq7/sBLKZ4mMIQG3wd9tMroC13+LC/vLhE+kaXovl0EAAFrH4D49F3bZPCZFzFVlE/T+VfGgT2gBQN5u88uFGu3NHv7Pm4zwfFV749AEP9nXZZnJEO3dbGsUnQi5RPHvQOt/sepfaNm0fntN8eRA6/+m4pQiN5CmqSX0dgu0/j8qdqeLAgCgdQzu03MpLR51xY+sX8G2o+1NT6sDyNmTLhsYYjZrtDfty8xr+/99Lc1DsuknzbbGW1ocHmDR/qmy3VxC/e2B3l4jC210z/su+1WqDPYq4SuB1d+SQDtr/xSeCE3T9AmXTcQZmlNVtlp+vQEAgFY0uE/PhbS4WzFZSZu0r9ndre1ORusDyPlZ7Xr/500Vq7vsYwY2Bcr9NA/JphGd4i98oejnsi9slMK/TrhvQPUfqthM5fqipPoP9p1ESCPcjlO5Hihxe/u4sF6ne0pxCF0TAACtwSd87PWSyUvetH3R7kptvwt7AUCOho9gmk9x2PBHSz3DfU/TkGz6Lz8B9xaKPgEU5yvF+irTlyW3wdkue6UuBHuoPI+VXP8XtdjaZa9uVc1GtB1R5gbTNLVE24aKDwOo/zuKTVQmOmoAAFrH+Yo5K9r2eoo/swsA5Pj8+IIWwz9klfhlOy2TIdn0y4PFkjv2qcK3KiyGjbBZ1x+4VbDPO1Y9Yfrhqv95FR0D/3DVz1/0kGILlWVo2RtO0/Qtfw58UWH9P1WsobK8T68EAEBrGNyn5xpu1J8OL8txKscM7A0AORpxfib70f5hmiRDsulX9ID/nhbLK16sYPOfK1ZVGR6psP6W4LDXyS6rqAh/URmOqfgYuECLbRVVjKqxEU3r+Nf6KpGmqSU6bULNKpI9NiH6sirDKw4AALQE//raKQEUxT5FfgR7BECOrh/xUdLPhwxHsmmkdIB84LKE040lbtbmyllG234qgPpbwmkHxf6KH0rarI0q21DbPj2QY+BKl03yVtYrZfYap01SvkmViabh0jS14aBLKspMfN5n54C2/Tq9EAAALWVdxcKBlOWPjG4CMBr9FEf56DuS/3/4//eUf260L5vv7f/beSP5ex/VtSHH5VgaOR00Nm/SJo32pr1WdpLLZpYvgiV2LMFyaBlfHRuD+lvy4xTV3+ZNulSxQIGbs9n6d9A23wnsGHhY9e/pO42NCu7Q7Ktz94VU/zRNP0ySZFWXTdJ9sGKCgjZlybUj7XjTNvklAACA1rNzQGUZT7Gd4nh2C4CRPAP2888mo/r/jxzJfztjdH+v/adH6/phZNNvH2z2StW8Lku45P1a1T2KRbWN/UJKNP2q/paxtS947Oey1/zyZCNY2rSN1UNLNI1Q/08UG+uPa7v8v9Q2wGXZ7gVDSzQNl6bpUMXR+mMPl83llWdPOfxzoQtoGyeRaAIAoPUM7tNzKi3WDKxYW7BnAKBYJJs6oNnW+Fhhr5XN7bJRSJ+MxeoGKa5RJFrnWv4LaKHX/3vFqfrjbIq93NjNZ2UJhl4umyByPq23GckxcJcWiyrWV9ztxu6Lda+5bKTQ7JbxDuG1ud+SpukbChvdtZDiYpd9MbGz+rtstNj8WufmirfpZQAAaFmruPDeplhocJ+e07NrAKA4vEY3Bvzom7802pv7+wvnaoqVFQsquo/in9loKJvs+HHFA4q7tJ6Bkdb/Gy3OtFAb/M5lXy2z16wsCTPtKP6ZJZes3f7tstfl7gx1FFMH6m91udVC9bcblD/4/b+MYnY36uStjQjr7bIk271aTxrrOeDnctopSZI9XPYrpe3/FRXzKyYcxT+zBKu97/yoy+Zlul/r+Y4eBQCAWlgu0HLZ/Kz/YPcAQDFINnVCs63xg39o/u+rT432pk00OJ3Lkk7Wrv19vFvFJ+xLaAP7YpnFSb7+k2kxi6+/JR0sMfW14u0YRu50ov420dvFPqz+42sxh6+/fenEkimWVHxff/eLVqt/mqb22uctPlySJJZom0lhQ+WHz29mo58+VXygvz+MngMAgFpakHIBQP2QbMpJs61hXy37sMb1t/mHBtS4/kNcNoKtlvx8S+/6AAAAGG6OQMs1G7sGAIrDnE0AAAAAitI90HJNzq4BgOKQbAIAAABQlG6BlqsruwYAikOyCQAAAEBRQp1mYRC7BgCKQ7IJAAAAQFFC/VDK5+waACgOySYAAAAARQn1AyqvsmsAoDgkmwAAAAAU5flAy/UsuwYAikOyCQAAAEBRHgqwTIMV/2LXAEBxSDYBAAAAKMq/FR8EVqa7uvXoPYRdAwDFIdkEAAAAoBDdevQeqsU1gRXrSvYMABSLZBMAAACAIp2t+D6QsryhuI1dAgDFItkEAAAAoDDdevR+R4vLAinO0SrPj+wVACgWySYAAAAARTtE8WXFZXhScRW7AgCKR7IJAAAAQKG69ej9mRa7VViEbxR/VDmGsTcAoHgkmwAAAAAUrluP3tdrcW5Fm99Z2+/LXgCAcpBsAgAAAFCWPRU3l7zNg7v16H0tTQ8A5SHZBAAAAKAU3Xr0HqpFm+KGkjZ5gLZ5PC0PAOUi2QQAAACgNN169B6ixWaKvymKmkPpa9uGtnUyLQ4A5RuXJhg7jfZmdy3m8zGtYhJFV8UARX/F64qXmm2Nz1u0/nYMzePrP7Ov/wQum4RxoOJNxauKfmqDlpyQMUmSmX3951Z0923wna//+77+r6Rp+n2LHgNTaDG/Pw6mVEzm/y87Bz739e+r/T+AHgMAAJhuPXr/qMVhg/v0fEDL8/29VF7uV+yqbbxBSwNANUg2de7hemGX/RqzumJx14ERYvo3r2jxoMuGDD+sB+8fI67/dC4b/vx/ihUUE3fgn32mf2f1v01xs+o/MNb6J0liybT1FOsrVlbM1IF/Nlj/7gkt71Vcm6bpe5GfA8tqsaliNcVCHfgnw/RvXtDSbijbtf9TehIAANCtR+9eg/v0XER//JNif8WMY7G63oqjtc6baFkAqBbJpo4/XFtbbaI4UNGzE6sYPvrJLqTvan1naXleTEkXlXlpLQ5wWaKl6xj+86ltFT6+0bqu0vIk1f+tWOqfJMkM/iZoe8XkY3ovpfi9jxO0Lks6nZCmaa+I9r/VYVvFvi4bxTUmuigW8bGP1mVfg/m74godA0PoYQAAqK9uPXrbiPDTB/fpaV+qW1exlb9nmqQD//xjl/2YafeWj2pdw2hRAKgeyaaOPWSvpcWZLntNKA+zKE5SHKh1H67l+SGPdFIZ57IbAMUfclqljYTaVbGT1n2hloeo/l+GWv8kSay8hyn2UkyYwyot8bKmhdbdS8s90jT9T8D738q7heIUxfQ5rdZeu7N9f6jWv5/2/w30NAAA1Jufy+lGi8F9etpzyqKKBRSzu+xV/fEVg93Pr+n/R/+mLy0HAOEh2TT6h2ybe8beId+soE1MpThHsb22tYUeuF8LMMmwj+JYl83DlDcbHWUjvTbRtnZU/W8N7RhIkmQll/1SNktBm1hZ0VvbOU7Lo9I0HRrYMTCjr/+qBW1iVkVT27lby211DHxCzwMAALr16P2DFv/yAQCIDF+jG/VDtr0q96wrLtE0oiVsW9rmxgHV3xJtlvyx0SwTFLy5aRS3aJunKbqGUP8kSbooDnLZPFuzFLw5q7ONnHpQ25w2oGPA5mOyuQ9WLWFzNnqwt7a5PL0PAAAAAMSNZNPIH7JX0eJhxZwlbta+YnaDtr1nAPWf3tf/DyVvem+XjXKZoMr6J0liyZ+LFMeVfI6sqHhC258rgGPAXpu702WJwLLYnFj3a9sb0QsBAAAAQLxINv3vQ7a9NnWXYtIKNm+vrZ2hMuxdYf0tuWCJpkUqKoIlGm5SOcarYuM2okmLSxU7VFR/SzQ9rHLMWuExYImmaxRV7ANLNN5AwgkAAAAA4kWy6ZcP2Qu77NWxCSouir1OtlkF9bevjd2hmLfi+v+fy0YWVeFExTYV138mxb1JkkxZwTGwuhaXB9AvXcMrdQAAAAAQJ5JNPz9k26dV/+mqGdE0MpeoTD1K3uZZiiUDqf+2qv+uZW4wSZJNtNg/kPrPp7jCj7Qq6xyYWYvrXDUjmn7Nvvpnr1RO6wAAAAAAUeFrdD87WzF3QOWZSHG9HrYXa7Y1vi96Y9rOpq66V8dG5XSV6xHV/6WiN5QkiY0mujiw+tucWX/2x2bR+9+SWvbq3FQB1d/mcLpcsTbdEzDac9deu7URqfP7P9u8e5aondplHyCYxC/NhD7G1GzqiwfUvK2tDWfzbTy7whL007nsc+xT+ev2pCO087f+z/Yp90GKL1z2uXZbfqjop3hH8abatj9HM4AI+8Xp/bVnft8vWv9oU3JM4ftGG9hgP2IOf5b5xveHn/v42PeDb/l4Vf3ht7QsSjyGp/T3UPZD/1z+Hmr4fdSEv7pvsnuuyTqxGcsxfFbH9iXZ5P47T9M2ARZtIcVfFCcVXH+7OT4zwPrb64zn2oTtuvAMK3hbp3ey8yjacUmS3Jim6YcFb2dbl01QHpr/s0So9v8N9FTAT/31hP5ctUh8lNF3dalZO9tr5YsrllHYK/a/8w9TExS0vQ+06KN4UfFvxZPq9/pxxAMIqF+0hLt9Qdu+Ury0YimXJdzzNFTbeVXL531f+JjiGfWHP7AHkNNxvPAIx7DdQ5XxQbDavk02LgfcT78Knx5wEQ9XGS9VJ1tkNvQgl2VwQ2SJQJss+saiNpAkiT20bRJo/W1Egn0Vb/uCH6pODPgcOEVlvEXnwBAukajpdcp+dbPRp+v6G6RutErubWxJpOUUa/g2XrTke6QZfaw+QpnsF/9HFfdaqA98mz0FoOS+0X6QthHmGyjWcsX/uGEJrQV8DJ+/drDKYUkn+0ryXeoLX2HPYAyOYTumVvPPejYv8Ey0SnkY2ZTdvPcMuHwTK/Z1WUKoiBNwci12D3wfHapy/rPA0U0HB17/LZMkOSJN03cKWv8uLhsqGiobkm0jDy92QH1ujuxXsPUU2/mbo/FpldzbeDLfxhu7LMkUWhJvOn9zvIkvb18tblb8Q9fDZ9iDiOhc6+mTFaF5SufS3eyhkV5/VvPXnw0C6Btt+6v7sI8oWbLJRrxfo/3Xl3OIc2gUbbagFju7LGk5HWd2NUg2ObdPBGXcVSfMUQW9w2wnYffA628drP3S/EDeK06SxIZSrhl4/e1d971clnQs4oZi70jOU5JNqMMNpf2KbPPn7aGYgxbJvX2tP7X58Lb3fX9MSTx7je+vFqrHm1pepbhC9wZvsWcRwX3cEQGW6wwFyaaf+0d7HthJsZsLax7bX7O5dQ512Y/RvbW8UHG1+sKvOYfqfQ75N5bW8s82a3BWV6/WySYdkLO77DWt0Nnoo/UV7QWse9tIdpeNbHmggPVuHUn9bXTTAWmaDs15vfYK4WwR1H8Bna9L6kbiX3TbaNHrkf1ya6NMD3RhTdTfStf73f01b+oWqNKc/sHDXrXvpeU5ipvVRw5lbwMYw/5xcv9wbj9yTBlZ8S0Jc67iJNXDEvB/Vz/4Onu1lsexjXyzqUeWoDXCUfeRTZtGVFYbAtie80lpwwsXjKT+G6m8OxQwQeBmkdTfhn+u7PJPuDViuo4oSDah1W6O7Fc4S4Ac78KdOy/m9l3BP0TZ6wetOEGnHT+r+Hhb9T1Lywt0rRzI3gfwG/2jzVVnSXibqiP2HzlsVNafXPY2iM3zepz6wefYy7U4ju0tlTP9cxICM07N6//7iMq6kn/lKU+rR3YRWTrPFSZJYkOEZ4moDVYpYJ0xHQMxlRXoyA2SJfsfVlzmSDTl3bYr+xE/j7jsIxN1uN+xUaqnKPqp7n/1r8QAwMj6SLun+o/vM1ppNK0l4G2eu2dVx3bFvOztlj2GJ1LYF9stqbgyLRKmuo9sWj6isk6hWEjxQo7rXCGy/WXlfazG9V8x5056Bhf2O/m/9jub0LfZ1hhA143Ib5As8WGvyx3lsjnZkF/bLq7Fya6Y5Hws7MHRRsodoPY4Vsuz+JonAN9H2vPE2Yot6lBdxcaq8wVaHqp+8EuOgJY5jpfV4hrF7LRG2Map8UFqk4JOHFmxe+S8vgUjq/8COa9voZrv//kjq7/9WjUf3TYiv/bY5+3tU/Y2rwCJpvzadWY/X4e9arsKLfITe6i0UQt91TYNmgOofT9pb3TYaKYtalRt++y9TXj+muq/k391HfEew10Vh7hs1PLstEj46vwa3QQRlnmeHE9W62znjqz+8wa+vqJNmSTJVDWuf67nAFDBTZKNprUv5/ye1sitTcdV2Ncq7fPXW7ksKY1fsq8a2usk9yrmojmAWj6gH6M/3qeYsabNYPfP9tW6B+kHoz2ObSJ7+/Ld31yWREQE6pxsivEVwjy/EDGZi+9X9by/IDRFzY+BGL/INA3dNiK9SbJEyIMcw7m2qb0y92/FqS6+kcpV+GmOFrXbwfbwSXMAtegnJ9HiZsWhjmS8WVnxotpld0Y5RXUc2xdYn1SsRmvEZRzqHpXJc1zXJBHWv3vg64utDWI8BmIsM7hJsrmZ7BUvXpvLpz1tNNNh+uNTikVokTEyocLmcXpMbchIUaC1+8qZtXhc8Qda4xe6KezLnTerjaakOYI/jpfS4mkX3/QfcPVONpHNZp91oQ2oP1DgDVIXxen64+G0Rm5taq+E2YcijnZ85GRs2Ndde6s9d6ApgJZkr4o9qliYphil9RQv+GQGwrzmr6rFAy7OtzHg6p1sGhphmfvnuK6vI6z/wMDXV4ava17/r+i2EZHTFHvRDLnddK6rxbMKHgzyMZHiYrXr5YpuNAfQUmw00+w0w2+aSfGw+sBtaYrgrvmWaLrd8Zp81Eg2xSXPZJN9Pv6HyOr/Wc7ri/ETqHmW+fMI6x9jmVHPmyQbzUSiKZ+2tBFiNiHorS7f18mRsYesVG3MgymAOrKPRlnS/WTmcQrmut9Ti5tc9sojIlbnZNO3EZb51bxW1GxrDNPi9brWv6D1Fe3LNE0/q3H9XYTHLOp5k7SNFkfRErm0pY2+uVFxCK1RqIVclnBalqYAUFP7Ka5WPzg+TVHpdd/mGrMRTZPSGvGrc7Lpe8XgyMr8Us7r6xtZ/fsG3p5Fe7nm+7+INgDyvkmyYd8X0xK5tOV0LpufaUNaoxT2pUT7LHgbTQGgprZQ3OF/6ED5131LMN3hstcb0QJqm2zyI3ueiKjINlfNizmv8+HIdtsjOa/vscjq/2jO58D7WrwRUf1fUJn7OyDcmyT7Na7p+OpcHm1pE4HbV5QWpTVKZa+TXKv234WmAFBTqyluJ+FUiUsVv6MZWsc4Na///RGVtZcetPOeZ+qhiOo/yGWfvcxNmqY2sue9mh+vD0ZU/5jKiprRTal9Ge16xVS0xli3pb3SZcn1uWiNyu4Nz9d+OJCmAFBTqzgSTmVf+3fXYmNaovVuKOrshojK2p73CpttjeddPPP23KzyDilgvf+IpP6fumJGosV0DjTpshEwm8B6OZphrG8253bZDyEMoa/eCdoff6UZANSUJZxuZA6nUq79i2txKi3RemqdbGq2NewVoscjKKp9ov7mgtZ9RSS7q6hyXh5J/a9L0/T7Atb7gItjdNfrOl+fpMtGoDdJNqnyAbTEWLejJZp6KaamNYJxvPbLHjQDgJpaS3EZX6kr9Npvr29fqSCp14LGoQnc3yMo43l60B5U0LovVHwTeP1tIu/7ilhxmqY2uiv0uavs9cmzilixjqsftTgzgnOAXzsQ8k2STQjOjejYteOMLkt+M6IpPGdq/2xLMwCoKZs0/FiaoTAHKRakGVoTyaZsxFDIXyX7VnFaUStvtjU+0+KCwPfRMX5C96IcGXj9r0nT9PUC13+e4vOA6/+hi2cEGurnYMUCNEPnjfD1mVlpjWBdpP20Bs0AoKYOUh+4Jc2Q+/W/h8uSTWhRtU82+ZEdewdcxGNVxg8L3obNNfJpoPW3V6fai9xAmqa9tLgl0PrbqLNDCz4HBvoH5lDtrzJ+S3eNAG+S5uUmaazbsKvL5s7rSWsEzb6weIP2F18JAlBXl6gPTGiGXJ3veH2upTGyKXvYtle0rguwaDZ598kl1P9LLfYJsP42R9GuBY9qGm4vl82NFZoj0jR9t4Tt2GtAIc6JZK/VXEsvhUAd7x/C0XknKVanGaJgI9Bu0sPWFDQFgBqy1+bb6QPzoXbcQIvlaYnWRrLpZ39W9AuoPN8p2pptje/K2Ji2c7UW1wS2Tw5QuV4oY0Npmr6txS6B1d+SoKeVtP9thJ8ND+4fUP1ttN02JSUbgTG9SbJJwTeiJcaqDbdyYf7QgVGbU3GtH5EGAHUzu+JSJgwf6+v/uFqcSEu0PpJNPz9s2+ieTVw4k2XbiJ7eZW9T8Xwg9bdX584oc4NpmtoImrMCqf+biq1Uph9LPAfesm0qfgyg/jaqbXOV6QN6JwTqZJpgrG40bTLQC2mJKNnXmQ6hGQDUlI3I2YVmGCs7KealGVofyaZfPmw/47Jfqr+vuCgHqyyXV1D/gf4m8s2K62+vTlU1ouUvihsqrr+N6FkzTdNPKjgG7vAXgKrZ/n+AXgkharQ327RYlpbodPtNqMX1im60RrQO135cjmYAUFOnqA+cg2bo1D2AvYZ4FC1RDySb/vdh+14t1lMMrqgIB6oMx1dY/4+0WEnxckVFuMvaX+UYUsXG0zQd6rLRPVW9UmjzM61Y8NfnfusYuFSLHVw1I5ws0buFynA9vRECvUma2G4yaYmxYqPCFqYZomav0V2j82EymgJADdm9wJW8TtcplmiahmaoB5JNI3/YvttlCZf3S9zsIMXW2vZJAdT/PS1WUDxY8qbPU6yv7Q+qsv5pmlqia2uXTf5bpn8pltX2+wZwDFjCyZKuZc7h9LlibW37OgeEy77cODPN0Dm6MV9Zi91piZYwm+N1UgD1ZZNb70AzjNE9gH3RdDdaoj5INo36Ydse/O1TzLeVsLkXFYmfpDuU+tuD/xqKIxU/FLw5S2jY/Dy7Kb4Pof5pmg5T2EPl2oqiX2ez1wVtIvDltc33AjoG7JW6xVw5X6l7xM43bfN+eh8EfJM0lxb70hKdbr+JtLiIlmgpO2m/rkIzAKipE9QHTk0zdOgewEaB2dy4fGCiRkg2jf5h+zOFje7YWPF2AZv4WrG/PdBrO30CrP9QhQ11XMRl8yjlzZIsVyjmC/W1qTRN7bU+m8DubMXQAjZhSc1E29nHj6gK7RiwScPtl5udXTbyKG8fK7ZVrOxH1AEhs6TwBDRDp9n1ZG6aoeVc5OfhAoC6mUpxLM3QIZspVqQZ6oVkU8ceuP/psoTDjopXcljlJ/6me1at+xTFD4HX/yXFavqj/Xppc1qN7cTdllSxJNNCWu92ik9Crn+apgMUe/iHpAtcPl8sfMxlo6aW0rr/Hfj+/1FhoxFmV+ynyCMp1M9lk7HPoXVfWdFk8ECH6WHaPp6wLi3R6fabT4u9aImWZCP+9qEZANTUDrrG9aAZRnsP0N0x32UtjUsTdPiB2xIkl1johFlKy80VloDpaOfyjuIhl33p7N5QXhcbwzbopUUv1X8Wl02ivaZiGcX4HfjnXykeddlrie1aV//Y6p+maT8tdk2SxBIuG/sHz1UVU3Tgn9uoqKddlqy7Vut6LcL9b18rPFX730Z3WOKxzdd/rg6u4lWXjZBrKh4mwYSIbpKsjzujRapj16IPFPYxiAEj/Pev3S9Hb9o1b8T5874dy+2erhiPo6llHazz5Ar16+/TFABqxl4LO8Hxg9ToHKqYsQXqYc+vb/t7qE9HuG/69T2T8/dYw591vqnrjifZ1LmH7qd94sAeQmz4pCWcbOSTzazf3ber3bh/obCvivXVv3mnhepvX0yzybOP93NwzO/DOpFJfBt8PcIJaaPBXrHX8lqh/mmaWtLFRmZdkSSJjQ6c29ffJkud0rfBIN8G1hnZl/36+n/XCvvfvlL3gA87B2bQYgF/Dkzl9//wh1d79c6STC/7Lx0CMdrbH98xssSSvaZsH774t87DL8sugPoI+2FirRocJ3ZT+ZUP6/8mHOGa2K3F625fZvqbYnu6C6CWvvB93wDf/3UfIaZTtPpX2/6ga93SusY+xaHwP/cAdv8U6+hXSyLdrrhJ8ZT2b6e/Ft5e09/YSTaN/YO3PUw/4qOO9bekyrM+aidNU0u8vOqjrufAh1pYPEiPgBa8SbIk+mERFr23y17XvtUniKtqP3vAOL4FD41v/HX/Yed/UFC8OarX4tUO9kOE/ShhrxMu7rKR0fO1WJtsrXqeqDboS88BtLQ3Xfa2xiO+73t1dG8sqF+wuQ7n9ZEofq9Y1LXedC5Hunr8sDKmznTxjWy2pKmNyD6jih/pWgnJJgAARu0k9/NovVhukGw+tMsDeVV1Q/9Q0QqsbdsV1yqeGJPX4fV37Vf/J3xc5h/AZtJifcV2iiVboH26+oetzeg2gJZjSaUrFdf7j8d0mP7+dy778rbFjb7/m8z3f9u4bEqGVhj5tKbqtYTq+28Ol4zaw/bxmpEV+3LFPiSZ8kGyCQCAkd8kLafFlhEV2UYzbTSmDwIFtp89PBzVAoeCjVw6TvEPte23ea3Uz290roXaakEt91T80cU9t1VDdTlKdXuZHgRoCbcoTsj79TCtz5L3lry60s8Fax+Q2NVlr+TG7ADrBzlsfroHsNfHT4+oyIMVO+jYvI69lx++RgcAwP/eJNn18eyIimyvNKwQSqLJs9cJFor4MLCEySYu+3Lq1Xkmmkby4GVffbUHLZsD0L7++WOkbWYJxn3pQYDo3alYTP3SBkXPQ2RzwSrs4zuzu2w08ZCI220j3T/MzOHzk/39Po2BjT5elURT/kg2AQDwv3ZW9IykrDZf2tr+i5Eh2S/SfW+/bh6iWERtemOZc17Zx0QUduwtrXgu0vazuZumpwsBovSey0bIrqMotQ/S9j5THKg/Luz8R2giZK8T71b3g0jXgNm1OCiS4trE9qsyuXsxSDYBAPDLmySbzPlvkRTXXp1bv8hRN51sQ3tYWDXC3f8ve9BRex43JnMyFfDQZeWweZxscvrYRjmN77LXYQDExb5cuqD6n5uqLIS2bxOOr+b7ke8ibMcddA0cr+bH0t9d9kXW0Nl1fl0db89z+heDZBMAAL90jGKqCMppk1euH+CIJrNzhPvd5k+yVxHfCKEwKsdQhSU911B8GuHDVle6EiAK9tra7upvNld8HUqhVJYLXDbK843I2nNaxf/V9WBS32/XrA0jKe5eOs4eoQsoDskmAAB+vklaRItdIinu9vbaVYBtOJEWW0e024cqdlRb/tl/NSkoKpO9TrKEy+aQioXNWbI2PQoQPJuoe3X1M+eEWDiVy0bv2ijPxyJr1+1qeg9lI1vPjKS49pr8eXQBxSLZBACA++/X085y2ZwLoTtXN0m3BFq2jRSTRbLbbQi9zU9ySciF9EnFlVz2mh8PWwDy8JnLRnMGPbLDf4J+TZdNWh6LdXRPMVkNjyn7quB8EZTTrqk70QUUj2QTAACZzezGO4JyvuTC/uLXZpHsb5sLaRM9yNwaQ2FVTnuVzl5P+E8k7bu2HrYmpVsBgmSTIq+pfuXFSPq/QS57NevBSNrXRvisW6cDSv39jFocHklxd/BJTBSMZBMAoPZ0kzSxFqdEUFSbW2OL0CYEH6EdbXL1NSPZ7TvFkmga4YGrvxZrKd6PoLg2Oez69C5AcOzV4Y3VnzwbWf83xPcpsUzmvGHNjquTFd0jKOfFOpbupxsoB8kmAACcO1QxYwzlDPyrKfYgMG4E7Xia2vHSGA9Ulft9385DIijuJnQtQHD2i/Vh238QYz2XfSAjdGs12psT1OGAUj1tVPgWERT1Azv+6QLKQ7IJAFBrukmaW4t9IijqQ4pTAy/jOhG0478VB8Z8zOqB6xkt/hpBUVery8MWEIm7FGdE3v/ZfDt/jKCo9rGM5WpwD2U/MJ0dSXF31vEzgG6gPCSbAAB1d7rL5lcImb0+tY1ukn4M/IZztcDb0X4V30zt+H2LHLd3R/CwtTxdDBAEm/dtO/V/w2KviOpwsxYxfElstRocV/YF399FUM5rdNzcQTdQLpJNAIDaarQ37fPsMYzG2VU3Se8FXsZlXfhfoTtc7fhGKxy7/oFxV8W3gRd1LXoaIAgHqN/4pIXqY6M7Pwq8jK2ebJpG8bcIyvmxy76Uh5KRbAIA1JJ/vSeG1wmu0gNCewTlDP1LfvYVv7Na6RjWcfG2FicGXswV6W2AyqWKK1qs/7Mv6oX+SvSiutfo1sLHVZti8gjKuYeOl8/pBspHsgkAUFd/UcwdeBktmbB7JO0ZerJpb91s/tCCx7Elmz4IuHyL6WFrIroboFL7tsLrcyNxlcvm4QuVvV6+aAsfV10jKOONOvZvoAuoBskmAEDt6OF3Jpd9gS5kNj/TVv7X29Db0+4nlgm4iKna8b5WPJZVr8FanBb4w9aS9DpAZR5XP/FYi/Z/lkA7IfBiLsMhWJkvXDw/2LWkcWmC3G60p9BiKsUkLsvy2iSk/dUJflSH+idJYq+jzOCy+TrsuLI5JOwB6YM0TYfWYP/bg9aMvv42XNZ+PbevHXysY2BQTc4Be297SkV3xTB/Dnyh+n9GD4EAnayYOPAynhDRA8I8ikkDLt+JLX48X+Cy5Gmoc2YtoXiYbgeg/yvATYpXFfMGWr5FOAQrs1ddnsVDRbKp84kFmwjVJn2zuQgWctkEaSP7u19r0VdhDwwPKu7XQf9t7G2QJIk9WKypWMVlw0NncyMfKfe9/u7rLntX3D7bfVeapp+0wDFgycX/U6yqWMpf4MYfxd99V4sXfP3v1v7v0wL1H8/ve6u/vTqzoBvFO9v6u1+6bK6Uh/050EttMJSeBBUev3bMbh54Me21gCMjataFAy7bW4qbW/mYVp/6tY7rS132aijHB4Dh7FXs21u8//tR/d85Ltw5GBfiMKzEnTo2rqYZqkWyacweUGzkjg3F20oxawf/mY10WtKH3QQO0HqaWp6uE+ClmOqfJIklU7ZV/FGxdAf/mSUlFvBh//YHredel/0Ke1uapsMiOwYswfgnxR9cxz+VPosP++LVKVrH81raQ8GlOgYGRlZ/m99mD8UWiqk7+M8sMbecj4MVH2s91/pz4B16FpR8DNvI09AnibbRkFvq/Pg+oqYN+Zfba+1hpAaH9zUu3GQTv+wD1bi+Redq+p96uux14hCniJnfBirU5DoUChvssTPNUD3mbOrYw8mUijP1xzf9w/KsY7E6G+K+k6KP1nmzYt7Q658kSVfFbi77dfhC1/FE08hYgtM+NX6L4jmtd51IjoGVFE/pjzbnx0au44mmUd10268v/bTO/RXjR1D/WRQ2CaON0tvTdTzRNDLT+QeiN7TOy3wSFyjLzhE8+NpErq9G1q49Ai7bNXU4sHXMPKPFK4EWbwH19V3ofoDSXVuT/u8Tf48eom5j+eyIzt1HvU8zVI9k028/ZG/jsveAbTTHhDmvfn3Fi9rGMf61pOAkSbKYy16Bs+GpM+a8envgu13buEUxY6D73xKNNgSzl8tel8uTzfF1kuIF/1pPiPUfR7Gfy5JMNqIvz69OWOJxO3s40jb24EEEJRzPds4dG3gxb9cN0vkRNu8cgZbrJbXnyzU6zP8ZaLmGz+sIoDxvq/97oUb1vSXgspFsKo9N2XExzRAGkk2jfijp7pMMV/ikQFFsVItN6vmIthdUR5Qkib0y+KRisYI3tZ6it7a3RmDHgI3g6q3YsuBNzafope0dGlLCRWWZVou7XTaRcpGfrbZXTW3k4K2W3KP3QYEs0TRFwOWzX2b/GGnbhppseqhmx3jIk3DPThcElKpXzeobcn8/G4djKb5R7FiTV0ejQLJp5A/Z0/gOessSN2uJjX9p24tWXX//2pzNaWJR1ite1uZ3abs7BXIMbKLFIy6ba6msc/EYxXUhvFbn52ay1wZXL3GzNg/Wk9o2F2QUcUxb37pT4MXcXjdIn0bYtvZxgFC/gla3h63HFaF+gIG+HSjXo3WqrK6fNgr/40CLNwuHYykO1nHwFs0QDpJN/3vTbPPJPKFYvILN20gSG+GyVFX1T5LEjokrXTYRehXH44Uqw34VHwM2kXm7yyY3L1ub4uYqE07atk3mbiPaqhipYHOYPa4yzEVvhByPaRsxeFbg17xzdYN0Z6RNPF3AZXuiZg9b9tGJUF+bmZ7eCCjV09Q5GNNyOBbOvvx+Ns0QFpJNv3wgsV9m7bWhuSssxqSK21WW+Sva/uku+9JYlU5OkmS7io4BG11zacXnxv8prqzilTptc2Yt7GuBU1dY/5kU9/jX+IA8WJ+2XMDls19j94+4facKtFwDm22ND2p4vIc6ufzUDkBZ7DWi12pY79e5TtbSdy57fY4v/gWGZNPPD9n2YH+5omcgN2S3qUyTlLnRJEl2dNlE6CGwEU5JyceAJfiuD+S8sBFOh5RcfxtNZZPLzhxA/W1k0w3+M/XA2LB+9KTAy/isbpAGRdzGod5Ev1bTY/5VjhOg9t7VdeW7GtY71C9yMidpsQ7T8f4KzRAekk0/s9fGNgioPDa66oKyNpYkiX22+qyA6m+vsLWrXKXMA9Job9qXcm5QTBxQGxxV8lfqTlAsGVD9V1QcQdeEsXSwy/9LmnnbQuf6OhG3cag30XVNNoU6X8WkdEdAad6h/wvKxByShXlGcRrNECaSTe6nRMMs/kE7NJurbGsXvZEkSWxU10WKCQOr/+yuvM+UH6BYKMDz86Iy5m/SNizJtHeIiQKVbSEHdN7SkZTzPB3rsT6Mdwm0XF/X9Jj/MtByTeQAlOWLmtZ7QKDlmpBDshBDFNs12xo/0BRhItmUOTXgm6CzSkg2bK1YJtD6/ylJkkWK3IDad1aXjX4I0XyKvQquvz0onhvoA6O9Rsdkfxgbt0ZSzln8tShGkwRaroE1Pea/5rQHau8b6h0Ukk3FOL7Z1vgPzRCu2ieb9KC9oBabBFzEORVbFrXyJEnG1eLwwI/RwwrexkGBXwQO1HHavcD12+i5JQKu/0qq/8p01+gkez34+UjKuqOO9TUibONQ51brz8NWUHiNDq0o1AmJv6vp/viGQ7I27Murx9IMYWNkU5Zo6BJ6GQv8MtnGLpuMOWQbJUkybxErVrtOo8V2gdffJlXdvsD1/zWS8xToDBtavavLvswTgwsLTi7XyQTUm3tOoGBfBVquLjXdH+NxSNbCUMUOzbbG9zRF2Gp94fdfe9s4gqLOo1i2oHX/MYL62wVzu4LWbaPGYhjaukNB54Al8ZaPoP6rq6wzO6ATdDPylCvxgwtjaTbFiZE18eBAy1XXpB0T0QKYrKb1DrX/Y06hfJ2se7t/0wzhq/uvTBspukVS1q3yXmGSJNNrsVok9d8ysvXmbZFGe7NHAevdIpL6d4morAiTzcv2SSRl3U3n+yoRtW2or2tMUtNjnWQTUJ5BgZarrsn2yQMt10BOldy8ojiKZohD3ZNNq0dU1iLm8VgtomNg1iRJ5s9zhXqYs891L17zY2CtmtcfNdFsa9gXuvaNqMj2JcpYvt4VarJp+poe7tNzxgOlCXVkZ137gRm4TrY0mxJhe93TfUtTxKHuyabVIirrnHrwmC3nda4U2f5aOef12ciBmN5pXzXPlfl5YZaIqP7Lqsy8i4+xcY3ioUjKanPpHRdJWUP9xPa8NT3O5+ZUB0rzeaDlmkf3THV8zgu13/+CUyUXZzbbGk/SDPGobbJJHbB9hW26yIr9u5zXt2hk9V8k8PaMbf/blxi7RlR/e+V1PrptdJZuUOwXsT8phkRS5D11rVohgnKGehM9m9pv/Boe6vSTQHlCTTbZhwJmqeH+mJvjpGW95bIpERCROo9smjDCMuedrZ8nsvrPH3h7Fm3WnF+rmZ9zAHXTbGvYu/4nRVJcG3l5sc770K9XXwZ8j9Ojhof5QpzpAEkEWbiG+2OxQMv1CafKWLOvzw2iGeJS52TTuBGWObevcSVJYq9QTRpZ/WcIfH1lmLbm9Z+Jbhs5OFbxZiRltQTrMYGX8b2Ay7ZCnQ7sRntzdvpJoDx6+LWvjH0YaPFWrln/N43LRu1znWw9F+hce4hmiE+dk01dIyxz90DXFWP9TYyfhZ2cYwAY64cDm1hyt4iKvI9uopcOvD1D/dV2xZod3itzhgOl60d/EISQ56J9i9Ok095VHEAzxGkc6h6VPCdHjvE1wry/zNS15sftRBHWfwK6beSh2da4R4sbIjrvL2m0N0M+/t8JtFyr1uzDAr/n7AZK1y/Qci2q/m/aGu2HkL+wTLKp83bRPdtXNEOc6pxsGhphmb/JcV0xnrR5l3lwhG2Q56c+v46w/jGWGeHaK6Jjyl4NODzg8r0RaLmmUKxRh4NZD5X2EYX1Oa2B0r0a8HPepjXp/+zHmI0DLd53jtfoOuuKZlvjLpohXiSb4jIw0HWVJe9JaGNMuA0IuD1jOwdQc7qBsXk2DomoyAfqhnqJQMv2UsDttmVNDul1FJNwZgOlezHgsm1Rk32wtst3qok89fFze2HMfKzYh2aIW52TTUMiLPNrea0oTVOr/7uR1b9fzut7M7L62y8jHwbcnmV4nW4bOTtX8WwkZbVXfy8N9LWw/wTcbuurzaaqwbG8PaczUIkXAi7bsur/FqzBPtg54LK9yCnSKbs22xpf0Axxq3OyyR7ch0VW5tdyXt+rkdX/lZzX1zey+r+qTvfHGte/iGMANadzyka57hrR9cA+ZR3iaKw+AbeZzU/351Y+jvUw2cNlv+wDKJ+9RvxNwOXbr8X7v0Vc2PM19eYUGWM36P7sZpohfrVNNvmH9phO/u8Vz+S8zqci2215l/fpyOqf5rw+S17G9Crd+zpveecdRVwP/qXFeREV+RDdXPcMrEzWnwwIuM32VJtN1MKH8b6cyUClzxQh31Nupf5vphbeBQcGXr4nOUvGyGeuxX8gqpNxal7/ByMqa6qL2cAa198u5I/k3aYu7F+ifu3+Am6OekVU/5jKivgcrPgokrKO67Kv040b2MNWGnCb2Wt0e7figavjYD57mOQUBir1eMBls1evj27R/m9RLTYLuIj2MaJnOD3GyN66p/iUZmgNdU823RJRWW8tYJ2PKWJ5F/bRNE1zLaufrO+OSOpvc2zdU/NzIKayIjLqD2xUTkwTUS7mwvs1N/TRojYibJYWPHxP9w+TAKrzeODl217935Kt1OCqTxctzlF0CbiYTzM5+Jg976q9rqEZWkfdk02WbOkXQTntF+PcTzw/SXh7JPvqysjWm7fb1PkW8crbjYpBEdS/vysm4Qr8l86x61zOIwgLdrhuthcKqDy9Am8ve43u1BZ72FrPhT1XCVAXj7psPthQWULmLPUZXVuozbdTLBN4GR/g1Ogw+9FvN5qhtdQ62aQHC5sQ9oIIimpZ3vcLWncM85R8bruroHXbaKEYvkp3bkHngL2aeVUE9b9UZf3OAcXbLfAHhhGN77Kv04Xy8GC/7H8beJttqvbashUOVNVj2kjuYYA6PFPYD3cPB17MpVz2yngr9H9zaXFmBEW9k7Ojw/5S4PMuKjIOTeDOduFPkvy3olacpql9jjP015POVDkHFrFiP7T15MDrb0Nwi5xf60TF0IDrbw+vp9BVoaQHBpvo+oSIimyvRewTSNvZufpYBG12vn9QiflBy0YpXKaYnrMWCMZdEZTxCPUfy0be/9lrw9crugdeVJsH8jlOiw65T3E5zdB6ap9s8iM7/hZwEe3Tj0VPLHeoCzfZYB316QVv41JF34CPgQMLPgfesoevgOt/hsr4Id01SnS8y76uFotjdPM9fyBliWEePHtAuVFtNnHEx6hdF9bmVAWCclsEZbSRsO3q/2aIuJ1toMASEZTzFv8WDUbPPta0I23VmhjZlLFhmC8GWC5LhP2l6I2kafofLU4LdN/8ReX7qsgNqHOzuatC/cTmlSpfGcOyD1F8EmD937EHaboolMm/shnTvAETuOzrdCFc0/8ZSZstYrs6pC/6dZTKvKkWx3GmAsFdO97Q4l8RFHVmxW3qSyaNsP87SIudYzkkOCs65ECdO+/QDK2JZJP776tUNodDaHNN7Fbiu6uHK/4TWP3b0zS9vqRjwF5TOyOw+r/rSvpUt/8S13aB1d8mxt9GZfuGXgoVXBdsovDrIiqyvRaxZwDtZjeMz0bSZjYy6IqYJsxVWdd12QdDunCWAkGK5cM7iytuVp8yUUT9359cPIl2G5Hfi9PhN9nE+ufSDK2LZNPPN8g2smmvgIp0icpU2sTNaZoO1sJ+Lf0qkPq/qtip5G0e4ML5RcpGWzUK+gLdqM4Bm2vg+IDOgUNLGtUFjMo+AfWJHXGcbsbnCeGSGlGbbaG4Tu02fgQPWhu67Aui43FqAsGyZNOPkZR1FcVd6lsmi6D/s3v0mJIS1+ke9kdOh9GyZ88deH2utZFs+uXD9oUujPmb7nYVvMKRpqnNW7SB4vuK6/+BYk2V5+uS978leNZRvF5x/e3itIXK81QF27bX6a4J4By4WPU/3gHVXhNszriYvtzTzc4dP3l0la6O6GHL2A8t9/uvu4X6oGWj1v7hSDQBoV833nNxfYFsRcUT6mPmDrTvm0Bh84qeGNmhcCFnw286zH+UBS2MZNP/stfJqpy/yGbj39gnPkqXpulDtn2XZZurYK8NrqVy9KvoJuFTLX7vqks42UTt26kcN1ZUf/t14Y+KGyo8B65Q7EpXhECc5+KYg2PEB4dK55vyr3/fF9l+XkHRWw81KwT2oNVdYa9znsE9G0CioSALKp7xoydD6v9md9lrVrtE1p4P6zr4CqfBaD3tiv8AFALAjctIHrYV9uqEDdcs+5fZaxV/0PYHVdkGaZra1zTWUHxe8qZtZNVy2v6LFR8DNueIzX+Slrxpm5to/TJfnxxF/S3RubnirAo2b79cba8yDHVAGNcEuw7s6uIaqXOibtLnqLgMl0S4u+3rTA+p7Y5WTBjAg9by9gCo2IwzEYiKjWyKbcJjmyz8nzaKSDF5xX1fF8WOLpv/b8kI9z9zEI2ePWfswL1+PZBsGvUDxskuS7h8XNJJt4e2uWVVI5p+LU3Tx7ToqXi8pE3aq1tLartvB7L/bYST/cJd1qThzysW1XbvCKT+QxX22oYlnQaWsMn+io20zb/y7jYCvB7YDe/ZERV5YsVFFb9Od5PLRqrGxiYLP0zRR+23VkUPWlMpLnbZL/rzcgYC0V0z7CH6tEiLb6OI+qoP2ryKa4i2ubAWj9g1TDFFhO3Xz8XzVdaqHK1zpA/NUA8km0Z/sXhAi4UUdtNX1AOwvba2iLYV3INMmqb23vnKLps4vaj5k+yXnw20ra0UAwPb/0MU9jU4e62ub0GbsS8gHqpYKsT3llWm6/05cEuRm7FtaFs30esgYJaA+DCi8lq/tWOFfYd95TXmX3fndNnEub0Uq5f0kDW14gT98S3FDpxyQNTs2aF/pGWfzmVvWzyrPmkDReHPi9rGogqbXN1+fF0+4v3+d3/9w8jZ/j2JZqiPcWmC37xh/kyLndQBnusfNmwC7Twy/fau6nFa/60h1z9NU+swz0ySxBICf1H82WW/mo8tm3jXXpm6UNsYFPgx8KD2/yIum8toP8VcOazWkkyXWhv41/ZCrr+NNrObjZW1PMJlCcg83KM4Vut/lJ4GEVwLvtI5YMnn9oiKfarKfE+FfYzNW2IfHZgo4l2/koXa0V5ns1cDr8/zK6F+5MAyiu1c9mW8iTnbgJa4ZgzU+X2my+aCjZW94WA/BL6qulj/d7Xq9UGO/Z9dGzZSbKtYrQV2+8f+3h4jZ8+UNi/t9zRFfZBs6vhF4znrEP3XGrZ22etFY/qJ6U9c9tniKyv60linpWlqyaEDkySxL4S1KbZy2bxGY/Jrh006bpPG2pxEt2qdQyLa/1bW8/2rDWsqtnHZl+vG5MHARsf922WvDF7rX9WL6RzopUUvn3iz+jcUM4/haixxZYnLKxhCiwivA00d/9vrj2tFUuRJXJbwWaui9vpM7WWvQuzVArt/cR+nWwJPy3utP1Qd/9OJByybG8Umcl9Vsa5ibs4uoCWd5vu/ySKvh73Oaz8QH6/+62Et7/fxzJjOu+Ofoyyx9Ht/Pz1JC+3vE9Qe33DYj9JJap/eNEO9kGwa85tn+0qZje44Qh3mLC4b5WFfcZhfMZXLJtgz1tkMULyqeNllcx/1iX0+mjRNbUjwBRZJktjF0+Y1WsxlibdZfP1tzgtLznzlsneXrf6WZHlK//7byPe/ZeVtXqU7tP/t/LGJC5dWzOeyEU920bSJZX/09f/AHwM2bNS+TvFFC5wDVpd9LdQG8/pjYEF/M2Lv13f3f9VevfzS198eyB7z5w8Qs9398TxhJOVdU+ep/ZJ4eUXbtweUXSJqr98yvssSROv6Byfr01/y/dxrvs8b6O8Buvprgl0rZ/TXifn89bIrpxLQ8s8M/dVH2CtDx7ZIlewH5lV8WJ2+Vf2s73vF938DfP83yPeV3X3/N6vv+xZQTN6iu/tdl329FiNn18mjaYb6Idk0dhcR61iuqmv90zS1i8rtPuq4/y3x9KSPup4Dr/qHLKAux/wburm2m+xjIiq2jca5T2V/v4L2+lDbttFVe7boITGly+YXWZ6zA8BI2Kt0NgXFjC1YN/sR4Xc+6u5wXe++oxlGyn6A34H2qScmCAcAYMzY10pfiai89svy+RVu3xJzX3HYAKgbm7tJi7/SEi0tVVxBM4zSabFNH4P8kGwCAGDMHh7s17k/RVbsPzTam1tW1F72oY0TOHIA1NTVCh62W5NNj7Jn7NOkFMimzzicZqgvkk0AAIwh3Vg+5B8gYnJmo705fUXbPl3xJkcOgBpeLywRYT9Q/EBrtJzztX+fphlGyV6fG0Qz1BfJJgAAOscmyu8fUXltfqFzK3rYsq+R7sEhA6CO/Fe4TqIlWorN3csrkqN2ro77R2iGeiPZBABA5x4ePonwRnPDRntz04ra604t/smRA6Cm7Gtcr9AMLWMXXdeYj3DkLBF3IM0Akk0AAHTeRYrYhtCf22hvTlPRtu2rTF9w2ACoGz/f3+aKIbRG9M7R/ryLZhilHf3k+Kg5kk0AAHT+4cE+6burYmhExZ5acXZF7fWRi29ydQDIqw98TouDaImovajYj2YYpct0nN9LM8CQbAIAYOweHmwujjMiK3aj0d7coKL2ampxPUcOgJo6TXEHzRAlG62zma5j39IUI/WBYh+aAcORbAIAYOwdqXgvsjKf32hvTlXRtnd22SeRAaBW/NfptlK8RmtEZxvtv5dohlHaTe3Tn2bAcCSbAAAY+4eHr7XYO7JiT6c4vcL2sonKv+PoAVDDa4Y9kG+o+IbWiMbftN9uohlG6Vq1zy00A0ZEsgkAgHweHm7U4s7Iir1Vo725TkXtZa8f7sCRA6Cm14w+Lku6/0hrBO8GxeE0wyh95uL7wQ0lINkEAEB+7GtrgyMr84WN9ubkFT1sXaPFiRw2AOrIf9FsF1oiaI8otvKvP2Lk7PW5T2kG/BrJJgAA8ntw6KfFMZEVe0aXTVhblYMVvJoAoK7XjYu1OJqWCNJ/FOtpHw2hKUbpFrXPDTQDRoZkEwAA+TpF8XJkZd6u0d5co6IHLXuFZHNFLw4dAHWkfvAIxyjP0FiiaVXtmwE0xSh9qdiVZsCokGwCACDfh4bvI735urjR3py0ojazicI3UDzHEQSgpteOvzoSTqEYnmji1bDRs0nBP6IZMCokmwAAyP+hweZ4uCKyYs+iOLnCNrNfj9dU/JsjCEBNrx2WcOKVumrZNYhEU8f8QBNgdEg2AQBQjP0VX0RW5p0b7c1VKnzQspv71RQphw+AOvKv1P2FlqjEQ3YNItEE5INkEwAAxTww2M3qgREW/dJGe7N7he1mI5xs/qheHEUAanr9OF2LzRTf0hqluVqxFnM0AfkZlybonCRJumqxqGJlRQ/FvIppFXaDbv/fQMXnitcVfRWPW6RpOrhV2kAPI3No8XvFIor5FTP5+k+isI76K0U/xasu+5X6oVb6pUD1n1KLFRVLK+ZTzK6Ywtd/kD8GPvT7/wV7cFL9+7ZQ/ce3U0Gxkt//dg5M7Y+BYb7+n/n9b5Ml22tFT6sNGHKLOrlEsb1i2YjKbH3ZCYrdK3zQGqA+Zk1/878phxGAulE/2K5+0O6jb1FMR4sU6hC193E0A5Avkk1jKEmSpf2Dw6Y+sTAq0ygsGbPECP/tO/37O7S8SnF7mqbRPXTrojebFtsotlbMM5q/OrlfLvyrf/+0Fle6bEK5/hHW3xIpDd8GlmjqMoq/OqVfWhJmlRH+/dtWd8Vlqv9rEdbf6ru6YlvF+oqJR/PX7cZoLsVSI/y3gVrHjf4ceFBtMIxeBS3+sDBMx7xNFm4TX3eNqOi7qdztKv+jFbbdEJXBftm3H20O4mgCUMNryNPqB+1Zwj4tvzQtkjt7Ftla7Xw7TQHkj9foOihJkjUVT+iPTyp2dqNPNI3KBIqNFDcp+mp9OyqiSPjpQjev4nL98Q2XTVw4TydXZYmHcxTvan0nKKaKpP6TKg532UgtG6lgo3m6dGJVs/mHple0vhsUi0RS/y7+oc++znGPYgs3+kTTqFiyzhJV9yue1To39gksoJUfFl7U4rTIim3npb1ON1HFbfej4mCXvU4ymKOpQ5hrBGita8h7LvuB8wxaI1c2EfhiJJqA4pBs+g1JksyuuE1/vFuxTI6rthEfFyme0fqDfb3CHjQUx/okgyUJ8vpl3pIONpfJa1r/ziEnHHyS5RXFUYq8kmNW301clnA5SzFZwPX/ncteA71OsWCOq+6p+IfiQW1jQXobtLgjFe9EVua5FccG8rDV7rIfK17mUBot66t57RBoMeoDv1fsrT+up/iEFhkrPypOUiyvNn2L5gCKQ7JpNJIksSSD/SL9hwI3Yw/yj2pbR/t5oEJKMthcVP9S2K/K4xW0GRshdoHiTm1v6sDqP4niepclWaYv8By0eVF6a1tJYPW30Ux2Y2O//CxT4KZWdlnSbVd6HbTwg8I3WuwZYdH31Lm5dCBtaNfjJV02uhQjaSKXTazO5LZA615L7AfwhRQ30xqdYsmlldSOByq+ozmAYpFsGokkSbooTvFJhu4l7YfDFHdpu91DaAM9XNgvJzapd1kjTtbyCYeFA6m/zbdlSZa2kjY5u+IxbXe7QOo/vj/+7dWf8UrYpL1iep62e5mCueTQqg8JNsnrrRHeJ1yu83LCQNrwG8WO+uOGio84qn5ic98dqdhMbTOI5gBa/lryqcL6QJtD9ENapENsnlwbzbSQ2u4xmgMo7yYSI/Cji65Q7FvB5m3i5YdUhkrnMdJDhU1+bfNKlT1XxyyKR7X9pSquvyW87FWEeUvetCV1LNmyX8X1t/1+pysv0Tai7RS3qAwT0BuhRdnoptgSAva1zaMDe9iyX/UXUFxe8+PJ5meyT3UfxQcXgHrROW+ThtuHaM5WDKVFRsk+dLGYH81EQh4oEcmm/3Wuy760VhX74sTtSZJUMimrHvJtAvPLKjw2bO6ie6oa4eS/tneXYoYKj4GTVY6dKqq/JbxsHqXfV1j/tRXXqixdHdB6Dwf2RcqjIiz6Pv6LSCG1ZX+FfR12eUXvGh5ONlLud2qDezmzgNpeU75S7OGyV+uY6PqX7EumG6t9VvSvYQMoGcmmESRJcoDLvjRXNZsf4xp7na/kRMPi9pAfwHFhCac7yp7DSduzVxhtIviZAjgGzld51qhgu/alk/8LoP6W9DyJXgkt6u8u++hCTCz5e3mIow71EGEjUZfw1+/3a3D82OTAW6reGyh4lRCA9YN9Fevqj6soHq55c7yr+JOih9rknxwdQHVINnlJktgvo8cFVKQNFHuVtTH/NTSbXDSUBwl7pe6qkr9Sd77LhiOHcm5erfrPWOIxsJm/OIfCRlKsS++EFnwosLkjYpwQ3z4acVigbTpUYV94nUdhryJ/3oKHjh03ZyrmVV2v5UwCMJK+sJdiZZclnR6sWfX7+fvYudUG5yuGcEQA1T/Q1l6SJDbxqc3TFNprOyeobHOXtK2TFXMGVn+bNLyU18ka7U1L7m0ZWP2nUZxXUv2nLWtbY+gSlW0Keim04AOBjcaJ8atqB+qc7Blwuw5WnOqyHyzsS5+t8Flrm4upXbGA6raXgq/NAfitvtCSTjYlgvXXlytaOfFiI7lswvS5SDIBYSHZ5G+eXXiJFmOjjM4uIdFgE3LvGOi+OUHlm6rg+tv8WGcEWv/1VL51StiOJRsnD7D+lnA7li4KLXztiW0Ejn0t8nI/v1vID1qWdDrHZR96sIeQe1yWtInJ9y77Icy+nmRfmnudUwbAGPaFz/u57WZW7KNolbmL7HVieyV9YRvJZR+NUPzIHgfCu2mstSRJbF6g/QMu4poq48ppmvYqcBv2MN8l0PpP4ffPXwvcxi6KWQM+Bo7Vg92dRX1pSOte0FU7Kf5v2VllPFn1b4URCq1qsCLU0RY/BPwQ8Ln/+uTpke3v2V32Vb1TI3jQsv1vX667WW09p+/rNnfZF/ZCZfONXKy4sJNzMg0N9HwcmMM6QqxXXmX6JtD65dGHDgm0boPrcpFWX2JfrjzNwn/sYVPFJi7MH9tHpb/LJkG3kZ73qE7f1+g+i3MIUeoybFg9v5TbpUuWW0mS5Agtjgy8uPekabpWQYkGG9X0VOD1txuwme3LQwXU30aP9VNMH3gbrK/631rQMXCVFlsFXn8bFv0nBwD59Hv2aol9iMC+frmYq/4HFxvhZl+Xu1rxML/QAyipL7T+z0bQr65YxoU3EOElhX1x0z7g82DNEkxoIbXNudQ52ZQkic3RZL8gzhBBkedM0zT3kR26yFymxXYR1P/PusCcW0D97ZedZgT1t5FN6xRQfxs5Zr+cjx94/S3hOJ3a4BsuVwBy7gen02I1xfI+bCL0opNPNvroGcX9/kHqMZvknL0BoMK+cBItVnDZV7GHxyQlFsFG0T3nsh/Bn1Q8on7xffYMWkFdcy51f43OJs6bIZKy2tD/o3O+qHTTYuNI6r+t4twC1rtVJPVfwybx1kX3k7zvLVz4iSYzscu+0HgNlysAeVK/+rHvW67x18ZJtfidj4UU9qGOORSzKTozV9UXCptv6WXFfxRPK54leQ4gsL7way3u9OH8F6Gt31vYZUn4efz/tpi1k/ePNmrzQ5e9VfCO7xtf8n3jK4xcAlpL3ZNNMX1WfT2Xc7JJVnLl/mIxNhJd9Kbx75znQuuzrxCuHtG5aq97XF7jc2BdR7IJQPEPXF9p8ZiPEa8Z9lGVqX4V9t8sGT48CWX/9juXJZi+VLxLUglApH2hDcXo5+O2kdxHd9diSpd9zGX488Sk7ucPUFnyykZs2rw+9qrwF1rnF7QsUB91TzatElFZF02SZLI0TfOcHG7VyPaXlbc9x/XZ8OBuEdV/ZZdjskk3CXb+rxBR/X9vv7IVNVE6APzGg5f9Iv+pDwCoe59ok/5bvENrABiZcepa8SRJrO49IttXi+W8ziVj2205r2+Jmtd/fpf9AhUL+3LkbHTbAAAAABC2cWpc9wkiLPP8Oa9vvsjqP0/O61sgsvrP3Whvds1xffNGeA7M5wAAAAAAQatzsmn8CMs8R14rarQ3Ldk2Q2T1nz3w9RXN5gSZMcf1zVbncwAAAAAAUIw6J5u6Rljm7jmua5II6z9p4Osrw2SBrivGcwAAAAAAUACSTXGZqOYP7XknR2Ic3Zbn658xJttINgEAAABA4OqcbBoaYZmH5LiuwRHW/2uOAfdDjusaGGH9YzxuAQAAAKBW6pxs+jHCMn8d6LrKkndy5KsI22AAxwAAAAAAIGR1TjZ9H2GZ381rRc22xiAt+kdW/w9Cbc+SWIL0wxzX936E58B7dNsAAAAAELY6J5u+jbDMr+a8vr6R1f/lnNf3WmT1f7vZ1viuxvs/1jIDAAAAQK3UNtmUpqnN1/N2ZMV+Nuf1PR9Z/Z8PvD1j2/+WuIlphN83ijfotgEAAAAgbOPUvP69IirrK2mafpTzOu+PbH89kPP6HnVxzd2V6/HqX6V8IqL6P6wy/+AAAAAAAEGre7Lp7ojKelcB63zQ5ft1syK91mxrvJXnCrU+m2z7iZofr/dwvgIAAAAA8lT3ZNMtLp4vkl2d9wqbbY0vtLgzkvpfFUu7FuQp7a/XC1jvtYphEdTfkqLtdNkAAAAAEL5aJ5vSNB2sxTURFLW3yvpMQeu+OIL62/xaVxa0bktgfBNBG1xaxEqbbQ2btyyG1ylvU1k/ocsGAAAAgPCNQxO4v7ssmRGyEwtc9+2KPoHX/2qfFMmd1ttfi3MCr//7iisKXP9xEZynJ9BVAQAAAEAcap9sStPUXk26POAivqhoFrXyZlvDXqE6IuD629fSik6GnKb4OuA2OE77aUiBx0AvLR4KuP63q4wp3TUAAAAAxIGRTZmDFF8GWrbd0jQt9ItpepC/UYt7A63/ySrfqwXX377yd2ig9bfXJy8oYTu7uzAni/9WsTddFAAAAADEg2ST+2l006da7BFg0c5R2R4raVt/cuFNlv6S4tiStnWu4vHA6v+dYsdmW6Pw1zy1DWvrvwV4Dhyqsr1BLwUAAAAA8SDZ5KVpahOFXxJQkXor9i1rY3qgf1OLHQKq/yBFQ+UaVFL9bVTPZorPA2qD/VSu3iVuz5JNDwZUf5tP7O/0TgAAAAAQF5JNv/RnxcMBlMMmhF43TdPvytxos63xDxfG/E322uDmKk+fkuv/nhYbKAYH0AZnqzxnl1x/G0HVULwcQP2fV2zl5xQDAAAAAESEZNMIfHJnfftjhcWwz7uvobK8V8XG9XB/tBanV1h/SzRtr3LcWlH97bXFNpdNTF6Va11F8xSp/jayaw3FWxXW3+boWktlGUCvBAAAAADxIdn0K2ma2gPuaor7K9i8zU2znMrwUpVtoIf8v7hqRjhZsm9Tbf/Kiut/mxZrumrmsDrTZSN6hlZYf0t0Lqd4oYLN/0uxvJ+0HQAAAAAQoS7DhtXzLZUuXbqM9v9PkmQ8LY535c2bZPPTbJum6RehtFGjvbmJy+axmrSEzdmcUTZH0zMB1X9+LW5QLFTC5uyra3uo/hcHVP/uWpyv2LKkTV7i22CwAwAAAIAWUNucC8mm0UuSZC0tzlHMWVBRbPTMwYpz0zQNbmc02ptW7/Nc9mpVIeeewhIs+4f42pTq302LY1z2WlvXgjbzpGKnsueoGoM22FqLUxXTFLQJG8W0p+p/A5ciAAAAAK2EZFPdKt7BZJNJksQSDvso7PWyqXIqgs0JdKniiDRNPw69vRrtzY21sPmcFsxxtfaqon3a/ukI6m+jm+xrbevnuNo3fJteFfpE2Kr/FLavFLsoJs5ptQMVNgn68ar/Vw4AAAAAWgzJprpVfAySTcMlSWKvFf1RYSM9lujkpvsprnbZSKYPY2qzRnvTGu0Pih0VayvG7cRqvlbcqDg/hiTTSNrgd1rs6rJJxKfsxCpsAnRLslmi8Ua1wQ+R1X9qLXZWbKuYt5OrsTnJrlBcqPr35/IDAAAAoFWRbKpbxTuRbBpRkiTzaPF7xcouG+1jD94T/Oqv2STP/fzD9eOKBxTPhPi63JhqtDen9PW3WERh8xtNPpK/agk1+7qYfeHvQcXDrTAnj+pv+3p5xSqKpRXzKWYeyV+1ETuvKZ6zuivub5XJr9UGi/j6r+T3/9zufxOQNoLvdX8OPKq4T/V/yQEAAABADZBsqlvFxzLZNDJJkkymRXf/wG3zD32dpunQurRpo705sa+/vXZor0gNbLY1vq1R/cf39bcJ1b/19R9Yo/qP4+tuYR2LjWIbEPorggAAAABQFJJNdat4AckmAAAAAACA4eqacxmHXQ8AAAAAAIC8kGwCAAAAAABAbkg2AQAAAAAAIDfj0gQAAAAAUJ1Ge3M8LaZQTOT/01fNtsYXtAyAWDFBOAAAQPwPqlNrsXyJm7xXD8KDRlEW+zrvKmOxbvuS65uKt8r8oqnKPZ8WC4zmrzyh8nyS8zatnSYbzV95Vtt8J6f9f/eYfiVY67V1Tj2av9JX6+zbgfVYAmWNzh5Tv1rX/FrMP5q/Yl/CfagT+2KD3/grD2m9A3Lc93Nqsb5iBcWiilnd/751Yu3RR/G04h7fRkPo8YC41DXnwsgmAACA+C2kuKnE7c2h6Dea/y+PsvTXA/l9Wl7uskTJjwXX6QLFSqP5/09QHJTzNk9TLDKa/397X/889v8xisPHsHx/+402OUpxZAfWM20Hyje6Y2pEmymOGN1znSXJdLw8MYZ1/a3yWUKo99jsbJXLfu22pNY+rmPJYUvSLeljd8UXWsdFWv4978QnAOSNOZsAAAAQoskVmyruUDyjh+wVitqQ1j23G31SxWynvxfzD7V/VfkXrMFxYwmdi/xracFQeRbX4knFP13nRyFOqThQ8brWt5+CZzkAwaKDAgAAQOh6Knrp4fqggta/Qwf+zvSKdSJuQ0u+XORH17Q6S6odGEph1Ob7a/GUYqmcVjmJ4mTF/Vr3NHQPAEJEsgkAAACx3Lcep4fro3JOBNhope07+Nd3jLwNl1XsUpPj5VDt23mrLIC231Vxif54kitm+hKb8+tJbWNmugfg/9m7E1hJijIAwL0ih3iiongAgkTAiDdG0Gg0uopRFIR5GITggkK4XIJGxYP1RpHbNSiiBhB9gyuHiorxRhBRPECJxgsRDzyA5RBlYf0rM0Td+LrmzauZ6X7zfcmffnldU9XdU6/Z/qmuoon/0QYAgLZ4Wzxcv7hgfWm00kMHLLtLtP3wll+/Y+IcNpuCfrJhxKkTHsl1asSyEbfx6IiL4jwf4NYANIlkEwAAbbMyHq43KFTXfEYrrVcNPgqqqdLqdydPST9JI3/2m0TD0T+XV+MbCZdWUfyE2wLQJJJNAAC0TVomfp8CCYE0SulF8/zYskUw79GehUeHNdkHxj2vUbT3+Ni8bx4f+WfEdyI+WvXmYjopYlXENfOo46XR7ivcGoCmuKdLAADQer+tesvQ56Rl47et2X9ZxJcGqOfGBR7vsyJu/j+/T5NYp8mdD4t4SqaOfSNOX+BxpFFK8/2fr1tXvREzX2t5n/lQZ7b7je5M55ZF/reRVnA7IeKVY2zzlIhBRt79MeJdEZ+M7+Gm/1cgvqM0qXia7Hy3Aep7X5RfFXX9yy0RmDTJJgCAlouHy9/GZkWuXDyIplXd6pJN3426VozhkK+MduZKWF0ex3l2bGczD9g7RbmNo57bhjmA/uikYefTSa9HtT3ZtHnEOyOOmII/kb3j+z4j+spFo24o2lla9ZKpOedG7BfHtDrzt50SwLtHvSkxmkY+3SPzne4d8XF3RWDSvEYHAECjxAP2HbF5TcTtNcXSKKhtF9DMc6veKKW5/L1mX3r4f+AiuNSHx3k8dUq6VZosfOMxtDNI8q4bsWcu0bTO30RKIL12gKLL3EGAJpBsAgCgceLh+q+xuTRT7BELaGL/mn1rIpbX7E8rne29SJ4FPtKZ7U7D2w5bRRw9ygbiOj4kNkszxX5R9UY03TlEEysjfpAp84w4jge7gwBN+A8MAAA00V8y+4dKkvRHJe1eU+SrEZ+u6kc3vXqRXOMnVfWJtcXkyPjunzDC+ncb4PlqeXem849hKo/PrY3NS/rf2Vzx5Kp+RCDAWJizCQCAptoss/+2IetNk0VvWLP/U+lVvs5s95z4+cA5yuwQ+3eMcpcvguv8jjiXz/Tn/lrM1os4Lc51pyFHFuXk5mr6RbT7xYU0EJ9Pk4r/0a0BaDojmwAAaJzObPfhsdkpU+z6Ias/oGZfWsnrvP7P52TqadPoprtq9t0r4tRF0nVySaQdIw4ZUdu5FRTP8ZcNTAvJJgAAGqUz292o6q2otX5NsfSq0E+HqPtpsdmhpsiF/7UM/Teq+lf59or67t2Sy7oys/8FcS57LYLuk1acuzpT5t1xrpsX7rPpuWrrTLFv+esGpoXX6AAAGLf0CtrNc/zbNM2pk+YQelymjov7q9bN1wGZ/bN3/5BetYrjTCuHzTUS5r4RnaodS82/perNU1U3qfpJcb5fjvO+ocV9K41MSysZfrumzH2qXvJt14LtpsnB18+U+VWukv58YiWOK70WeYtbDTApkk0AAIxbiREeH5vvB/qjkOpG79waccE6v0vJp7rXrlLyqvHJpu5MZ3Wc/6Hx47k1xVLC5Ngqn5Br+rleHOd6WlX/muNLoszLo+yqQs3ea4Ayfx2gzBaF+tMlVW/lO4CJ8BodAABt87NquPlvZqreaKS5fL4701l30vHvVPUTMu/cme1u34aLFueW5qI6P1Ns/zifZy+CPvKGKj+n1ylxrvcv1N4gr1OOc6TRxm4TwCRJNgEA0CZrIg7qznTWDPHZ/TP7z173F9FOmli7m/lcm0YCHVblkx4f7sx2N2xzJ+m/CnhEptjDIo4p1OQgiaQH+fMFpoVkEwAAbXJwd6bz7fl+qD/6aOeaIqsjvjzHvk9nqt8n6t+gDRcvrt21sXlrpti2EUe1vaPEuZ5d853e7cD47nYu0NyNA5R58BhPf7VbBTBJkk0AALRBmk/pFd2ZzmlDfj43+ihNqPzPOfZdFnFtzWc3rcpONj1qp0R8P1PmjRFbLYJ+c3DEP2r2L4k4baGNRN9JyaabMsV2GON5X+eWAUySCcIBAGiytRGfjXh9PND/ZpgK+qOO9s0UuyrKPbFm/6URm9fsT8msz7ThgvZX2TswfvxexHpzFEvXbIu2d54411/Hub4jfnxvTbHHFmru5xFPq9n/vOq/VjscoWtrEqcAY2FkEwAATXZiPDjvMWyiqS+NOsq9wnR8xA9ropP5/NLObHfLtlzUuJ5XxObkKelDx0VcNYZ2Lsns3yP6SG7VuisjNsnEVzJ1XOq2AUyakU0AAIzbsyJu7v+cRs/UrZB2UDygn9Sd6VyzgPZePYZzSq9jvSpiRYu+h7dF7FHVj9hqveg7d0Qfek3VW1lwyQib+lrE8pr9D6h6r/UdV3Osd1Y18z/FeTw0Ns8e4DgAJsrIJgAAxu3KeKj+UT8uqOpfP0sjQU4YtqH+aKPnj+m8XhXttebf13Ht0wpqh05Dh4tzTaN9Th1xMxdV+Ym5j44+svUC2nhn1XvFcS5p9cRz3WKASZNsAgBg0o6uenMzzWW3eEB/4ZB1p9FGS8Z0HmmU1tI2Xfh+sm/VlPSzN0X8aYTXMs2TdEam2H0jPhf9edP51h+fWVblR+ldEMdxvVsKMGmSTQAATFQ8HP8sNmdmip0SD9sbzvPhPP1bd9mYT+eAFn4Fh1f/ea1xMfeztFrca0fcTJr7a02mTJqQ/LLon08fsB9vEPH2+PH0AYof644CNIFkEwAATZBeD7qzZv82Ea+bZ51plNG45yPadZhRK5PUnen8ITZHTUMni3PtxuYLI6w/TWQ/yMTrW0VcEn2lG5Eml99o3QLxu80j0hxQV1e9+bVyVkX7l7iVAE1ggnAAAJqQBPhlPFh/NH48sKbYm6PMWfOYLDw3yuiGiJ8McbjPjFhvjn3rR+xb1UwC3VAf6h/3jlPQ3Q6JeE7ExiOqP41CellEbm6m9Hrnnv1Ik5inRNXfqt48ZY+s8isortuXl7uTAE0h2QQAQFO8J2K/iLlel7t7svDdcxXFg/tDYrNrptjJ3ZnOivkeZNR9YWx2qSmSklytSjbFdbgrzisd9xXV3Im0RSElK+Nc0zxhx46o/tVR/17x4zf7fXYQKUn5mCGbTPOdLYt2f+8WAjSF1+gAAGhKEuB3VX7FsEEnC9+n/wBf56whDzU3v9R2cYzPaOH1T6O8jp+S7nZixI9HeC0vj01KOK0Zw7kcGe2d5w4CNIlkEwAATXJMxK2ZMoNMFp57he7S9OrekMd4fsQtC2y/qVZEXLPYO1l89ykJlFZ2u2uEbaSV/tLouttG1EQ69kOjnRPcNoCmkWwCAKBJSYC0NP0HM8VqJwvvzHbTnErbZeo4cwHHmJIHqzLFOnEc92vh9U/ndvCU9LU0+mjliNv4YmyeWg03N1idP0csjfpXumsATSTZBABA07w/4qZMmTRZ+JZz7Ns/89l/Rcwu8Bhzyao0+fRebbz43ZnOhQWuT1u8JeK6EV/PtJpcSjgdWfUm8l6IO6pegmz7qPerbhVAU0k2AQDQKPEQ/feqN6dOnbsnC/8f/dFEncxnL+y3sRBfj/hDpswBLf4a0spmN01BX1sdm8PH0M4dEWk+rC0iDo24bJ5VpL6WJjTfJupJr87d4E4BNNmStWvXTueJL1ni2wcAACaiM9vdJDbbRzwqYrOIlChNc5Gl+aRuj7g+Iq0wl0ZGXdOd6ax11aB9pjbnMq0nDgAAAEB5XqMDAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACKkWwCAAAAoBjJJgAAAACK+bcAAwAfI2EhedoX7gAAAABJRU5ErkJggg==';
+  root.querySelectorAll('.kb-logo').forEach((img) => { img.src = LOGO; });
 
-const cur0=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}),
- cur2=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:2,maximumFractionDigits:2}),
- n0=new Intl.NumberFormat('en-AU',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('en-AU',{minimumFractionDigits:1,maximumFractionDigits:1}),
- p1=v=>(v*100).toFixed(1)+'%',p0=v=>Math.round(v*100)+'%',sg=v=>(v>=0?'+':'−')+p0(Math.abs(v));
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const N=M[2],D=M[3];
-const sum=p=>S.filter(r=>r[1]===p).reduce((a,r)=>a+r[4],0),hs=sum('HubSpot'),cio=sum('Customer.io');
-const nT=SPLIT.reduce((a,r)=>a+r[1],0),dT=SPLIT.reduce((a,r)=>a+r[3],0);
-const sp=SPLIT.map(([c,ns,nc,ds,dc])=>({c,ncpa:ns/nc,dcpa:ds/dc,nshare:ns/nT,dshare:ds/dT}));
+  const f = {
+    int: d3.format(',.0f'), usd0: d3.format('$,.0f'), usd2: d3.format('$,.2f'),
+    pct0: d3.format('.0%'), spct1: d3.format('+.1%'), pct1: d3.format('.1%'), pct2: d3.format('.2%'),
+    dec1: d3.format('.1f'), dec2: d3.format('.2f')
+  };
 
-$('keys').innerHTML=[
- `Online leads: <b class="n">${n1.format(D.leads_day)}</b> a day against ${n1.format(N.leads_day)} in November (${sg(D.leads_day/N.leads_day-1)}). AI referrals reached <b class="n">${D.L.ai}</b>, close to November's ${N.L.ai} in just over half the month.`,
- `Google Ads: <b class="n">${cur0.format(D.spend)}</b> spent for ${n0.format(D.conv)} conversions, <b class="n">${cur2.format(D.cpa)}</b> each against ${cur2.format(N.cpa)} in November. Daily spend was lowered before the break as planned.`,
- `High Risk ads took ${p0(sp[0].dshare)} of spend (November ${p0(sp[0].nshare)}) at <b class="n">${cur0.format(sp[0].dcpa)}</b> per conversion, up from ${cur0.format(sp[0].ncpa)}. Work at Heights held steady at $114.`,
- `Cash bookings for courses starting 1–18 Dec: <b class="n">${cur0.format(D.cash)}</b>, or ${cur0.format(D.cash_day)} a trading day against ${cur0.format(N.cash_day)} in November.`,
- `${S.length} emails sent and <b class="n">${n0.format(hs+cio)}</b> delivered, including Christmas closure emails to all three states on 17 Dec.`
-].map(t=>`<li>${t}</li>`).join('');
+  function detectTheme() {
+    const p = document.createElement('i');
+    p.style.color = 'var(--color-fg)';
+    root.appendChild(p);
+    const c = getComputedStyle(p).color;
+    p.remove();
+    const cv = document.createElement('canvas');
+    cv.width = 1; cv.height = 1;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#000';
+    g.fillStyle = c;
+    g.fillRect(0, 0, 1, 1);
+    const px = g.getImageData(0, 0, 1, 1).data;
+    const lum = (0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]) / 255;
+    const mode = lum > 0.5 ? 'dark' : 'light';
+    if (root.dataset.kbTheme !== mode) root.dataset.kbTheme = mode;
+  }
 
-const rows=[['Online leads per day','leads_day',n1.format,1],['Ad conversions per day','conv_day',n1.format,1],['Ad cost per conversion','cpa',cur2.format,-1],['Ad spend per day','spend_day',cur0.format,0],['Website page views per day','views_day',n0.format,1],['Email open rate (HubSpot)','open',p1,1],['Cash bookings per trading day','cash_day',cur0.format,1]];
-$('score').innerHTML=rows.map(([l,k,f,g])=>{const ch=D[k]/N[k]-1,s=g*Math.sign(ch);
- return `<tr><td>${l}</td>${M.slice(0,3).map(r=>`<td class="r">${f(r[k])}</td>`).join('')}<td class="r dec">${f(D[k])}</td><td class="r ${s>0?'good':s<0?'bad':'flat'}">${sg(ch)}</td></tr>`}).join('');
+  function rowFor(el) {
+    const d = dash.data(el.dataset.source);
+    if (d.status !== 'ok') return null;
+    const rows = d.data;
+    if (el.dataset.row !== undefined) return rows[Number(el.dataset.row)];
+    const conds = (el.dataset.where || '').split('&').filter(Boolean).map((p) => {
+      const i = p.indexOf('=');
+      return [decodeURIComponent(p.slice(0, i)), decodeURIComponent(p.slice(i + 1))];
+    });
+    return rows.find((r) => conds.every((c) => String(r[c[0]]) === c[1]));
+  }
 
-const LS=[['paid','Paid search','var(--teal)','#fff'],['organic','Organic search','var(--yel)','#10272D'],['direct','Direct','var(--navy)','#fff'],['ai','AI referrals','var(--coral)','#fff'],['other','Email and referral','var(--grey)','#10272D']];
-$('leg').innerHTML=LS.map(([,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('');
-const mx=Math.max(...M.map(r=>r.leads));
-$('leadbars').innerHTML=M.map(r=>`<div class="bar"><span>${r.m==='Dec'?'Dec 1–17':r.m}</span><span class="t">${LS.map(([k,,c,tc])=>{const v=r.L[k];return v?`<span class="f" style="width:${100*v/mx}%;background:${c};color:${tc}">${v/mx>.07?v:''}</span>`:''}).join('')}</span><span class="v">${r.leads}</span></div>`).join('')
- +`<p class="note">Per day: ${M.map(r=>`${r.m} ${n1.format(r.leads_day)}`).join(' · ')}</p>`;
+  function fillMarks() {
+    root.querySelectorAll('[data-fmt]').forEach((el) => {
+      const row = rowFor(el);
+      const v = row ? row[el.dataset.field] : null;
+      el.textContent = (v === null || v === undefined || Number.isNaN(Number(v))) ? '\u2014' : f[el.dataset.fmt](Number(v));
+    });
+  }
 
-const td=(v,c='',l='')=>`<td class="${c}"${l?` data-l="${l}"`:''}>${v}</td>`;
-$('camps').innerHTML=C.map(([c,s,v])=>{const a=s/v;return `<tr>${td(esc(c),'','Campaign')}${td(cur0.format(s),'r','Spend')}${td(n1.format(v),'r','Conv.')}${td(cur2.format(a),'r'+(a>200?' hot':''),'Cost / conv.')}</tr>`}).join('');
-$('split').innerHTML=sp.map(x=>`<tr>${td(esc(x.c))}${td(p0(x.nshare),'r')}${td(p0(x.dshare),'r')}${td(cur2.format(x.ncpa),'r')}${td(cur2.format(x.dcpa),'r'+(x.dcpa>x.ncpa*1.2?' hot':''))}</tr>`).join('');
+  function renderKpi() {
+    const tb = root.querySelector('#kpi-summary tbody');
+    const d = dash.data('kpi');
+    if (d.status !== 'ok' || !d.data.length) { tb.replaceChildren(); return; }
+    const val = (u, v) => (v === null || v === undefined ? 'n/a' : u === 'count' ? f.int(v) : u === 'pct' ? f.pct1(v) : u === 'usd0' ? f.usd0(v) : u === 'dec1' ? f.dec1(v) : f.usd2(v));
+    const chg = (r) => (r.change === null ? 'not yet added' : r.unit === 'pct' ? d3.format('+.1f')(r.change * 100) + 'pt' : d3.format('+.1%')(r.change));
+    const rows = d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.metric;
+      const cells = [r.metric, val(r.unit, r.september), val(r.unit, r.october)];
+      cells.forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      const td = document.createElement('td');
+      const b = document.createElement('span');
+      b.className = 'kb-badge ' + r.tone;
+      b.textContent = chg(r);
+      td.appendChild(b);
+      tr.appendChild(td);
+      return tr;
+    });
+    tb.replaceChildren(...rows);
+  }
 
-$('emailpts').innerHTML=[
- `${S.length} sends in December: ${n0.format(hs)} delivered through HubSpot and ${n0.format(cio)} through Customer.io for Gold Coast.`,
- `HubSpot open rate ${p1(D.open)} against ${p1(N.open)} in November. December excludes bot opens; earlier months may not, so part of the gap is method.`,
- `Christmas closure emails sent to NSW, QLD and VIC on 17 Dec; Christmas post live on <a href="https://www.facebook.com/share/p/1A5wom7AjV/">Facebook</a> and <a href="https://www.instagram.com/p/DhCFm1vKNlS/">Instagram</a>.`,
- `Website: ${n0.format(D.views_day)} page views a day against ${n0.format(N.views_day)} in November. Most-viewed course pages: Forklift, Work safely at heights, Earthmoving bundle.`
-].map(t=>`<li>${t}</li>`).join('');
+  function status(ids) {
+    const ds = ids.map((id) => dash.data(id));
+    if (ds.some((d) => ['error', 'connect', 'declined', 'missing'].includes(d.status))) return 'error';
+    if (ds.some((d) => d.status !== 'ok')) return 'loading';
+    return 'ok';
+  }
 
-const SH=['Date','Platform','Email','State','Delivered'];
-$('sends').innerHTML=S.map(r=>'<tr>'+r.map((x,i)=>td(i===4?n0.format(x):esc(x),i===4?'r':'',SH[i])).join('')+'</tr>').join('');
-const GH=['Ad group','Category','States','Spend','Conv.','Cost / conv.'];
-$('groups').innerHTML=G.map(([g,c,st,s,v])=>{const a=v?s/v:null;const vals=[esc(g),c==='H&S'?'Health &amp; Safety':c,st,cur0.format(s),n1.format(v),a?cur2.format(a):'none'];
- return '<tr>'+vals.map((x,i)=>td(x,(i>2?'r':'')+(i===5&&(a===null||a>200)?' hot':''),GH[i])).join('')+'</tr>'}).join('');
-const nt=N.qld+N.nsw+N.vic,dt=D.qld+D.nsw+D.vic;
-$('cashstate').innerHTML=[['QLD (Brisbane)','qld'],['NSW','nsw'],['VIC','vic']].map(([l,k])=>`<tr>${td(l)}${td(cur0.format(N[k]),'r')}${td(cur0.format(D[k]),'r')}${td(p0(N[k]/nt),'r')}${td(p0(D[k]/dt),'r')}</tr>`).join('')
- +`<tr>${td('<b>Total</b>')}${td(`<b>${cur0.format(nt)}</b>`,'r')}${td(`<b>${cur0.format(dt)}</b>`,'r')}${td('','r')}${td('','r')}</tr>`;
-}
+  function prepare(el, ids) {
+    const s = status(ids);
+    if (s === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return false; }
+    el.classList.remove('dash-skeleton');
+    if (s === 'error') {
+      const m = document.createElement('div');
+      m.className = 'kb-fail';
+      const dot = document.createElement('span');
+      dot.className = 'kb-fail-dot';
+      m.append(dot, document.createTextNode('Failed to load'));
+      el.replaceChildren(m);
+      return false;
+    }
+    el.replaceChildren();
+    return true;
+  }
+
+  function makeTip(el) {
+    const tip = document.createElement('div');
+    tip.className = 'kb-tip';
+    el.appendChild(tip);
+    return {
+      show(evt, head, lines) {
+        tip.replaceChildren();
+        const h = document.createElement('div');
+        h.className = 'kb-tip-h';
+        h.textContent = head;
+        tip.appendChild(h);
+        lines.forEach((ln) => {
+          const d = document.createElement('div');
+          d.className = 'kb-tip-l';
+          if (ln.color) {
+            const s = document.createElement('span');
+            s.className = 'kb-sw';
+            s.style.background = ln.color;
+            d.appendChild(s);
+          }
+          d.appendChild(document.createTextNode(ln.text));
+          tip.appendChild(d);
+        });
+        tip.style.display = 'block';
+        const r = el.getBoundingClientRect();
+        let x = evt.clientX - r.left + 12;
+        let y = evt.clientY - r.top - tip.offsetHeight - 10;
+        x = Math.max(4, Math.min(x, r.width - tip.offsetWidth - 4));
+        if (y < 4) y = evt.clientY - r.top + 14;
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      },
+      hide() { tip.style.display = 'none'; }
+    };
+  }
+
+  function textWidth(svg, strs) {
+    const t = svg.append('text').attr('class', 'kb-tick').style('visibility', 'hidden');
+    let m = 0;
+    strs.forEach((s) => { t.text(s); m = Math.max(m, t.node().getComputedTextLength()); });
+    t.remove();
+    return m;
+  }
+
+  function addLegend(el, items) {
+    const lg = document.createElement('div');
+    lg.className = 'kb-legend';
+    items.forEach((it) => {
+      const s = document.createElement('span');
+      s.className = 'kb-leg-item';
+      const sw = document.createElement('span');
+      if (it.line) { sw.className = 'kb-leg-line'; } else { sw.className = 'kb-sw'; sw.style.background = it.color; }
+      s.append(sw, document.createTextNode(it.name));
+      lg.appendChild(s);
+    });
+    el.appendChild(lg);
+  }
+
+  function frame(el, H) {
+    const W = Math.max(240, Math.floor(el.clientWidth));
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H);
+    return { W, svg };
+  }
+
+  function barChart(el, rows, o) {
+    const H = 232, top = 24, bottom = 26, mr = 8;
+    const fr = frame(el, H);
+    const W = fr.W, svg = fr.svg;
+    svg.attr('role', 'img').attr('aria-label', o.name);
+    const data = rows.filter((r) => r[o.y] !== null && r[o.y] !== undefined);
+    const y = d3.scaleLinear([0, d3.max(data, (r) => r[o.y]) * 1.1], [H - bottom, top]).nice(4);
+    const ticks = y.ticks(4);
+    const ml = Math.ceil(textWidth(svg, ticks.map(o.tick))) + 12;
+    const x = d3.scaleBand(data.map((r) => r.axis), [ml, W - mr]).padding(0.35);
+    const bw = Math.min(x.bandwidth(), 56);
+    const last = data.length - 1;
+    const tip = makeTip(el);
+
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('class', 'kb-tick').attr('x', ml - 8).attr('y', (d) => y(d)).attr('dy', '0.32em')
+      .attr('text-anchor', 'end').text((d) => o.tick(d));
+    svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (r) => x(r.axis) + (x.bandwidth() - bw) / 2).attr('width', bw)
+      .attr('y', (r) => y(r[o.y])).attr('height', (r) => y(0) - y(r[o.y])).attr('rx', 3)
+      .style('fill', (r, i) => (i === last ? 'var(--kb-yellow)' : 'var(--kb-teal)'))
+      .on('pointermove', (evt, r) => tip.show(evt, r.axis, [{ text: o.tip(r) }]))
+      .on('pointerleave', () => tip.hide());
+    svg.append('g').selectAll('text').data(data).join('text')
+      .attr('class', 'kb-val').attr('x', (r) => x(r.axis) + x.bandwidth() / 2)
+      .attr('y', (r) => y(r[o.y]) - 7).text((r) => o.fmt(r[o.y]));
+    svg.append('g').selectAll('text').data(data).join('text')
+      .attr('class', 'kb-tick').attr('x', (r) => x(r.axis) + x.bandwidth() / 2)
+      .attr('y', H - 8).attr('text-anchor', 'middle').text((r) => r.axis);
+    addLegend(el, [{ name: 'November', color: 'var(--kb-teal)' }, { name: 'Latest month (' + data[last].axis + ')', color: 'var(--kb-yellow)' }]);
+  }
+
+  function groupedChart(el, rows, series, o) {
+    const H = 232, top = 22, bottom = 26, mr = 8;
+    const fr = frame(el, H);
+    const W = fr.W, svg = fr.svg;
+    svg.attr('role', 'img').attr('aria-label', o.name);
+    const y = d3.scaleLinear([0, d3.max(rows, (r) => d3.max(series, (s) => r[s.key])) * 1.06], [H - bottom, top]).nice(4);
+    const ticks = y.ticks(4);
+    const ml = Math.ceil(textWidth(svg, ticks.map((t) => o.tick(t)))) + 12;
+    const x0 = d3.scaleBand(rows.map((r) => r.axis), [ml, W - mr]).padding(0.22);
+    const x1 = d3.scaleBand(series.map((s) => s.key), [0, x0.bandwidth()]).padding(0.08);
+    const tip = makeTip(el);
+
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('class', 'kb-tick').attr('x', ml - 8).attr('y', (d) => y(d)).attr('dy', '0.32em')
+      .attr('text-anchor', 'end').text((d) => o.tick(d));
+    const groups = svg.append('g').selectAll('g').data(rows).join('g')
+      .attr('transform', (r) => 'translate(' + x0(r.axis) + ',0)');
+    groups.selectAll('rect').data((r) => series.map((s) => ({ r, s }))).join('rect')
+      .attr('x', (d) => x1(d.s.key)).attr('width', x1.bandwidth())
+      .attr('y', (d) => y(d.r[d.s.key])).attr('height', (d) => y(0) - y(d.r[d.s.key])).attr('rx', 2)
+      .style('fill', (d) => d.s.color)
+      .on('pointermove', (evt, d) => tip.show(evt, d.r.axis, series.map((s) => ({
+        color: s.color, text: o.line(s, d.r)
+      }))))
+      .on('pointerleave', () => tip.hide());
+    if (x1.bandwidth() >= 28) {
+      groups.selectAll('text').data((r) => series.map((s) => ({ r, s }))).join('text')
+        .attr('class', 'kb-val kb-val-sm').attr('x', (d) => x1(d.s.key) + x1.bandwidth() / 2)
+        .attr('y', (d) => y(d.r[d.s.key]) - 5).text((d) => o.label(d.r[d.s.key]));
+    }
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'kb-tick').attr('x', (r) => x0(r.axis) + x0.bandwidth() / 2)
+      .attr('y', H - 8).attr('text-anchor', 'middle').text((r) => r.axis);
+    addLegend(el, series.map((s) => ({ name: s.name, color: s.color })));
+  }
+
+  const CAT_COLORS = { hr: 'var(--kb-navy)', hs: 'var(--kb-teal)', other: 'var(--kb-yellow)' };
+  const CAT_LABEL_FILL = { hr: 'var(--color-bg)', hs: 'var(--color-bg)', other: '#0F2233' };
+
+  function splitChart(el, rows) {
+    const H = 250, top = 12, bottom = 40, mr = 8;
+    const fr = frame(el, H);
+    const W = fr.W, svg = fr.svg;
+    svg.attr('role', 'img').attr('aria-label', 'Share of Google Ads spend and conversions by category');
+    const y = d3.scaleLinear([0, 1], [H - bottom, top]);
+    const ticks = [0, 0.25, 0.5, 0.75, 1];
+    const pct0 = d3.format('.0%');
+    const ml = Math.ceil(textWidth(svg, ticks.map((t) => pct0(t)))) + 12;
+    const metrics = [{ key: 'spend', share: 'spend_share', name: 'Spend' }, { key: 'conversions', share: 'conv_share', name: 'Conversions' }];
+    const x = d3.scaleBand(metrics.map((m) => m.key), [ml, W - mr]).padding(0.4);
+    const bw = Math.min(x.bandwidth(), 120);
+    const tip = makeTip(el);
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('class', 'kb-tick').attr('x', ml - 8).attr('y', (d) => y(d)).attr('dy', '0.32em')
+      .attr('text-anchor', 'end').text((d) => pct0(d));
+    metrics.forEach((m) => {
+      const bx = x(m.key) + (x.bandwidth() - bw) / 2;
+      let acc = 0;
+      rows.forEach((r) => {
+        const s = r[m.share];
+        const y0 = y(acc + s), y1 = y(acc);
+        const val = m.key === 'spend' ? f.usd0(r.spend) : f.dec1(r.conversions) + ' conversions';
+        svg.append('rect').attr('x', bx).attr('width', bw).attr('y', y0).attr('height', y1 - y0)
+          .style('fill', CAT_COLORS[r.key])
+          .on('pointermove', (evt) => tip.show(evt, m.name, rows.map((q) => ({
+            color: CAT_COLORS[q.key],
+            text: q.category + ': ' + (m.key === 'spend' ? f.usd0(q.spend) : f.dec1(q.conversions) + ' conversions') + ' (' + f.pct1(q[m.share]) + ')'
+          })).concat([{ text: 'Cost per conversion, ' + r.category + ': ' + f.usd2(r.cpa) }])))
+          .on('pointerleave', () => tip.hide());
+        if (s >= 0.06) svg.append('text').attr('class', 'kb-val-in').style('fill', CAT_LABEL_FILL[r.key])
+          .attr('x', bx + bw / 2).attr('y', (y0 + y1) / 2).attr('dy', '0.35em').text(f.pct1(s));
+        acc += s;
+      });
+      svg.append('text').attr('class', 'kb-tick').attr('x', bx + bw / 2).attr('y', H - 14).attr('text-anchor', 'middle').text(m.name);
+    });
+    addLegend(el, rows.map((r) => ({ name: r.category, color: CAT_COLORS[r.key] })));
+  }
+
+  function catCpaChart(el, rows) {
+    const H = 232, top = 24, bottom = 26, mr = 8;
+    const fr = frame(el, H);
+    const W = fr.W, svg = fr.svg;
+    svg.attr('role', 'img').attr('aria-label', 'Google Ads cost per conversion by category');
+    const avg = rows.reduce((s, r) => s + r.spend, 0) / rows.reduce((s, r) => s + r.conversions, 0);
+    const y = d3.scaleLinear([0, d3.max(rows, (r) => r.cpa) * 1.15], [H - bottom, top]).nice(4);
+    const ticks = y.ticks(4);
+    const ml = Math.ceil(textWidth(svg, ticks.map((t) => f.usd0(t)))) + 12;
+    const x = d3.scaleBand(rows.map((r) => r.key), [ml, W - mr]).padding(0.4);
+    const bw = Math.min(x.bandwidth(), 90);
+    const tip = makeTip(el);
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('class', 'kb-tick').attr('x', ml - 8).attr('y', (d) => y(d)).attr('dy', '0.32em')
+      .attr('text-anchor', 'end').text((d) => f.usd0(d));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.key) + (x.bandwidth() - bw) / 2).attr('width', bw)
+      .attr('y', (r) => y(r.cpa)).attr('height', (r) => y(0) - y(r.cpa)).attr('rx', 3)
+      .style('fill', (r) => CAT_COLORS[r.key])
+      .on('pointermove', (evt, r) => tip.show(evt, r.category, [{ text: f.usd2(r.cpa) + ' per conversion' }, { text: f.usd0(r.spend) + ' spend, ' + f.dec1(r.conversions) + ' conversions' }]))
+      .on('pointerleave', () => tip.hide());
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(avg)).attr('y2', y(avg))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'kb-val').attr('x', (r) => x(r.key) + x.bandwidth() / 2).attr('y', (r) => y(r.cpa) - 7).text((r) => f.usd0(r.cpa));
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'kb-tick').attr('x', (r) => x(r.key) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((r) => r.category);
+    addLegend(el, rows.map((r) => ({ name: r.category, color: CAT_COLORS[r.key] })).concat([{ name: 'Account average ' + f.usd0(avg), line: true }]));
+  }
+
+  function renderGroups(sel, id) {
+    const tb = root.querySelector(sel + ' tbody');
+    const d = dash.data(id);
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.ad_group;
+      [r.ad_group, r.states, f.usd0(r.spend), f.dec1(r.conversions), r.cpa === null || r.cpa === undefined ? 'n/a' : f.usd0(r.cpa)].forEach((t) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      return tr;
+    });
+    tb.replaceChildren(...rows);
+  }
+
+  const kTick = (v) => (v === 0 ? '0' : d3.format(',')(v / 1000) + 'k');
+
+  function drawDashboard() {
+    const one = (sel, ids, draw) => {
+      const el = root.querySelector(sel);
+      if (prepare(el, ids)) draw(el, dash.data(ids[0]).data);
+    };
+    one('#chart-edm-delivered', ['edm_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'delivered', name: 'Delivered', fmt: f.int, tick: kTick, tip: (r) => f.int(r.delivered) + ' delivered'
+    }));
+    one('#chart-edm-open', ['edm_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'open_rate', name: 'Open rate', fmt: f.pct1, tick: (v) => d3.format('.0%')(v), tip: (r) => f.pct1(r.open_rate) + ' open rate'
+    }));
+    one('#chart-web-views', ['web_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'views_per_day', name: 'Page views per day', fmt: f.int, tick: (v) => f.int(v), tip: (r) => f.int(r.views_per_day) + ' page views a day'
+    }));
+    one('#chart-web-channels', ['web_monthly'], (el, rows) => groupedChart(el, rows.filter((r) => r.direct_sessions !== null), [
+      { key: 'direct_sessions', share: 'direct_share', name: 'Direct', color: 'var(--kb-navy)' },
+      { key: 'paid_search_sessions', share: 'paid_search_share', name: 'Paid Search', color: 'var(--kb-teal)' },
+      { key: 'email_sessions', share: 'email_share', name: 'Email', color: 'var(--kb-yellow)' }
+    ], { name: 'Sessions by channel', tick: (v) => f.int(v), label: (v) => f.int(v), line: (s, r) => s.name + ': ' + f.int(r[s.key]) + ' sessions (' + f.pct1(r[s.share]) + ' of total)' }));
+    one('#chart-cash', ['cash_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'value_per_day', name: 'Revenue per day', fmt: f.usd0, tick: (v) => f.usd0(v), tip: (r) => f.usd0(r.value_per_day) + ' a day'
+    }));
+    one('#chart-cash-state', ['cash_monthly'], (el, rows) => groupedChart(el, rows, [
+      { key: 'qld', name: 'QLD', color: 'var(--kb-navy)' },
+      { key: 'nsw', name: 'NSW', color: 'var(--kb-teal)' },
+      { key: 'vic', name: 'VIC', color: 'var(--kb-yellow)' }
+    ], { name: 'Booking value by state', tick: kTick, label: (v) => '$' + d3.format('.1f')(v / 1000) + 'k', line: (s, r) => s.name + ': ' + f.usd0(r[s.key]) }));
+    one('#chart-ads-split', ['split'], (el, rows) => splitChart(el, rows));
+    one('#chart-ads-cpa-cat', ['split'], (el, rows) => catCpaChart(el, rows));
+    one('#chart-ads-spend-month', ['ads_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'spend', name: 'Ad spend', fmt: f.usd0, tick: (v) => f.usd0(v), tip: (r) => f.usd0(r.spend) + ' total spend'
+    }));
+    one('#chart-ads-spend', ['ads_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'spend_per_day', name: 'Ad spend per day', fmt: f.usd0, tick: (v) => f.usd0(v), tip: (r) => f.usd0(r.spend_per_day) + ' a day'
+    }));
+    one('#chart-ads-conv', ['ads_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'conv_per_day', name: 'Conversions per day', fmt: f.dec1, tick: (v) => f.int(v), tip: (r) => f.dec1(r.conv_per_day) + ' conversions a day'
+    }));
+    one('#chart-ads-impr', ['ads_monthly'], (el, rows) => barChart(el, rows, {
+      y: 'impressions_per_day', name: 'Impressions per day', fmt: f.int, tick: (v) => f.int(v), tip: (r) => f.int(r.impressions_per_day) + ' impressions a day'
+    }));
+  }
+
+  function render() {
+    detectTheme();
+    fillMarks();
+    renderKpi();
+    renderGroups('#tbl-hr', 'dec_groups_hr');
+    renderGroups('#tbl-hs', 'dec_groups_hs');
+    drawDashboard();
+  }
+
+  let queued = false;
+  const again = () => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => { queued = false; render(); }, 60);
+  };
+  new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'] });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again);
+
+  dash.calc('split', {
+    inputs: ['dec_split'],
+    title: 'Spend and conversion shares',
+    description: 'Each category’s share of December Google Ads spend and conversions, and its cost per conversion.',
+    fn: (dec_split) => {
+      const spend = dec_split.reduce((s, r) => s + r.spend, 0);
+      const conv = dec_split.reduce((s, r) => s + r.conversions, 0);
+      return dec_split.map((r) => ({
+        key: r.key, category: r.category, spend: r.spend, conversions: r.conversions,
+        spend_share: r.spend / spend, conv_share: r.conversions / conv, cpa: r.spend / r.conversions
+      }));
+    }
+  });
+
+  dash.calc('kpi', {
+    inputs: ['edm_monthly', 'ads_monthly', 'cash_monthly', 'web_monthly', 'leads_monthly'],
+    title: 'KPI summary',
+    description: 'November against December (per day where December is a part month) for each headline measure, with the change and whether it is good, bad or flat.',
+    fn: (edm_monthly, ads_monthly, cash_monthly, web_monthly, leads_monthly) => {
+      const at = (rows, label) => rows.find((r) => r.label === label) || null;
+      const row = (metric, unit, better, a, b) => {
+        if (a === null || b === null || a === undefined || b === undefined) return { metric, unit, september: a, october: b, change: null, tone: 'flat' };
+        const change = unit === 'pct' ? b - a : (b - a) / a;
+        const flat = unit === 'pct' ? Math.abs(change) < 0.002 : Math.abs(change) < 0.01;
+        const tone = better === 'none' || flat ? 'flat' : ((change > 0) === (better === 'up') ? 'good' : 'bad');
+        return { metric, unit, september: a, october: b, change, tone };
+      };
+      const g = (rows, label, k) => { const r = at(rows, label); return r ? r[k] : null; };
+      return [
+        row('Online Leads / Day', 'dec1', 'up', g(leads_monthly, 'Nov', 'per_day'), g(leads_monthly, 'Dec', 'per_day')),
+        row('EDM Delivered / Day', 'count', 'none', g(edm_monthly, 'Nov', 'delivered') / 30, g(edm_monthly, 'Dec', 'delivered') / 17),
+        row('EDM Open Rate', 'pct', 'up', g(edm_monthly, 'Nov', 'open_rate'), g(edm_monthly, 'Dec', 'open_rate')),
+        row('Cash Bookings Revenue / Day', 'usd0', 'up', g(cash_monthly, 'Nov', 'value_per_day'), g(cash_monthly, 'Dec', 'value_per_day')),
+        row('Google Ads Spend / Day', 'usd0', 'none', g(ads_monthly, 'Nov', 'spend_per_day'), g(ads_monthly, 'Dec', 'spend_per_day')),
+        row('Google Ads CPA', 'usd2', 'down', g(ads_monthly, 'Nov', 'cpa'), g(ads_monthly, 'Dec', 'cpa')),
+        row('Website Page Views / Day', 'count', 'up', g(web_monthly, 'Nov', 'views_per_day'), g(web_monthly, 'Dec', 'views_per_day'))
+      ];
+    }
+  });
+
+  dash.onData(render);
+})();
 </script>
+
+</div>
 </body>
 </html>
